@@ -66,10 +66,12 @@
 
         var typeBad = document.querySelector(".typeBad");
         var typeGood = document.querySelector(".typeGood");
+        var typeMissed = document.querySelector(".typeMissed");
 
-        // This is the same blank/no-answer condition your original marker logic used.
+        // Preserve the first-exposure blank-answer exemption. A missing suffix
+        // can have typeGood plus typeMissed but NO typeBad; that is still wrong.
         var blank = !typeBad && !typeGood;
-        var correct = !blank && !typeBad && !!typeGood;
+        var correct = !blank && !typeBad && !typeMissed && !!typeGood;
 
         var api = null;
         try {

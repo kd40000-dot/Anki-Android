@@ -44,6 +44,32 @@ class TypeAnswer(
     /** What the learner actually typed (externally mutable) */
     var input = ""
 
+    /**
+     * Native safety check for a card template reporting "correct". A matching
+     * prefix is NOT sufficient: Anki marks omitted suffixes as typeMissed,
+     * even if typeBad is absent. Use the same backend comparison as the
+     * rendered card, so older templates cannot falsely pass partial answers.
+     *
+     * null means this card has no native typed-answer comparison available.
+     */
+    internal fun isCompleteTypedAnswerMatch(): Boolean? {
+        val expected = correct ?: return null
+        return comparisonIsFullyCorrect(CollectionManager.compareAnswer(expected, input, combining))
+    }
+
+    /** Only an error-free, nonempty Anki type comparison is fully correct. */
+    @VisibleForTesting
+    internal fun comparisonIsFullyCorrect(comparisonHtml: String): Boolean {
+        val comparisonClasses =
+            Regex("""\bclass\s*=\s*['"]?(typeGood|typeBad|typeMissed)\b""")
+                .findAll(comparisonHtml)
+                .map { it.groupValues[1] }
+                .toSet()
+        return "typeGood" in comparisonClasses &&
+            "typeBad" !in comparisonClasses &&
+            "typeMissed" !in comparisonClasses
+    }
+
     /** Font face of the 'compare to' field */
     var font = ""
         private set

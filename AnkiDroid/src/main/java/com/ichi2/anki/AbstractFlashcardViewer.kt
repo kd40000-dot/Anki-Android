@@ -209,7 +209,28 @@ abstract class AbstractFlashcardViewer :
     private var typedRetryCardId: CardId? = null
 
     internal fun setTypedAnswerResult(correct: Boolean) {
-        typedAnswerWasCorrect = correct
+        // Old card templates accepted a partial answer with a matching prefix,
+        // because they checked only typeGood / typeBad and missed typeMissed.
+        // Validate positive JS reports against Anki's own native comparison.
+        // Fall back to the card's result only if no native type field exists.
+        val nativeMatch = if (correct) typeAnswer?.isCompleteTypedAnswerMatch() else null
+        val acceptedCorrect = correct && nativeMatch != false
+        typedAnswerWasCorrect = acceptedCorrect
+        if (correct && !acceptedCorrect) {
+            // Repair the visible marker of an already-installed old template.
+            // The incorrect card template script still sends "correct", but
+            // native retry scheduling and the screen now both show WRONG.
+            webView?.evaluateJavascript(
+                """(function() {
+                    var marker = document.getElementById('anki-correct-marker');
+                    if (marker) {
+                        marker.id = 'anki-wrong-marker';
+                        marker.textContent = 'ANKI_WRONG';
+                    }
+                })();""",
+                null,
+            )
+        }
     }
 
     private var tagsDialogFactory: TagsDialogFactory? = null

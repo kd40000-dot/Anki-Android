@@ -32,6 +32,9 @@ jobs:
         with:
           cache-provider: basic
 
+      - name: Check typed retry partial-answer regression
+        run: node tools/test_typed_retry_template.js
+
       - name: Build stable side-by-side retry APK
         run: ./gradlew :AnkiDroid:assembleFullDebug --daemon
 
