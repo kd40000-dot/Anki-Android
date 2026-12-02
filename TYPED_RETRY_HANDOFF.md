@@ -23,7 +23,7 @@ Fix in this change:
 
 ## Release state and follow-up
 
-**At source-change commit time, implementation has not yet been verified by a successful CI build, and the user's device is not yet retested.** Confirm the latest branch SHA, Actions run and APK artifact, then update this file and the game HANDOFF.md with exact provenance. Existing user decks do not automatically update their stored back templates; the native safeguard should protect the installed deck when the NEW custom AnkiDroid Retry APK is installed. The standalone new back.html is also available for explicitly updating card templates.
+**Source fix commit:** [52cea019](https://github.com/kd40000-dot/Anki-Android/commit/52cea01999526cfc225fcbe9529dcd18b6ea24ed), based on maintained branch HEAD `95d8b652`. A GitHub Actions run did not appear immediately after the source commit; build success is **not yet confirmed**. The user's device is not yet retested. Confirm the latest branch SHA, Actions run and APK artifact, then update this file and the game HANDOFF.md with exact provenance. Existing user decks do not automatically update their stored back templates; the native safeguard should protect the installed deck when the NEW custom AnkiDroid Retry APK is installed. The standalone new back.html is also available for explicitly updating card templates.
 
 User device regression: typed `adb devices` when expected `adb devices -l` must produce ANKI_WRONG; then a true complete answer must produce ANKI_CORRECT. Verify Again/retry persistence after eventually entering the correct answer and the card's actual scheduling interval.
 
@@ -32,3 +32,7 @@ The full AnkiDroid source and the card template remain separately versioned; do 
 ## Change maintenance
 
 On any subsequent AnkiDroid Retry code/template/build change, update this file and the canonical game's HANDOFF.md with meaningful state, exact commit and build details, outstanding device tests and new bugs. Preserve provider Binder UID allowlist for com.gpl.rpg.AndorsTrail.dev and avoid changes to canonical game source while fixing provider issues.
+
+## 2026-12-02 build trigger status
+
+- Source and regression tests committed as `52cea019`. The configured `build_typed_retry_apk.yml` includes push on `chatgpt/typed-retry-andors-provider`, but the Actions API has **not yet shown a run for this new commit**. Do not return an older October APK as fixed. If CI stays absent, examine GitHub Actions permissions and workflow triggering; no evidence of a compiled replacement exists yet.
