@@ -64,15 +64,26 @@ User approved the proposed retry/rating specification and reviewer/settings desi
 - RETRY-05: Preserve retry state across rotation/backgrounding; preserve pending retry when returning to deck list; restore after app restart only if card and collection state remain valid. Card edits invalidate stale evaluation and require reevaluation; deletion/suspension clears pending retry; completed review undo uses native undo. Validate collection identity, current card/version, sync conflicts, eligibility and process death; never commit a stale pending review. Persistence format and recovery mechanics remain technical design tasks.
 - RETRY-06: Keep native reviewer layout; provide optional attempt counter, correctness feedback, and clear indication when all completion paths record Again. If requiring a correct retry, disable Hard/Good/Easy while the current retry is incorrect. Test keyboard/gesture/JavaScript ratings through the same rules, first-exposure exemption, retry setting combinations, interruption/recovery, undo, scheduling and revlog integrity.
 
+## Approved audio scope — 2026-12-03
+
+User approved the recommended minimal audio extension, not the broader optional/future feature list.
+
+- AUDIO-01: Retain native AnkiDroid recorded audio, TTS, autoplay, manual replay and audio lifecycle behavior. During retries, follow the ordinary question/answer audio rules on each display. Audio must not affect answer evaluation or scheduling. By default stop prior card audio when advancing; respect native focus, interruption and lifecycle handling.
+- AUDIO-02: Allow optional audio/media associations for individual accepted alternatives in the structured answer editor. Retain ordinary embedded Anki audio for existing cards; reuse the native media/playback infrastructure. Preserve sync/export/backup of media references and validate missing media handling and note/card ownership.
+- AUDIO-03: Provide configurable playback selection for correct answers (matched alternative, primary, all, or native behavior) and incorrect answers (primary, all, or native behavior) using the existing global/per-deck settings and explicit override/reset inheritance. Proposed defaults: matched on correct and primary on incorrect for participating multi-answer cards; native behavior for ordinary cards and when no relevant association exists. Respect native autoplay settings; avoid playing duplicate media accidentally. Final fallback/ordering semantics require design against the upstream audio system.
+- AUDIO-04: No new Google Play Services requirement, no mandatory network-dependent audio features, and no unnecessary dependencies. Preserve existing native TTS capabilities (which may depend on the selected Android TTS engine).
+- Deferred, not part of initial scope: speech-to-text, offline ASR models, pronunciation scoring, phonetic/symbolic comparison, additional uninterrupted playback and repeat-count controls. Do not remove any corresponding upstream functionality.
+- Test native single-answer behavior, question/answer audio during retries, matched/primary/all selection, absent or invalid media, manual replay, audio focus and rapid card advancement, and media sync/export/import.
+
 ## Recovered feature inventory (provisional beyond the approved API requirements; verify exact behavior before implementation)
 
 1. Native typed-answer handling and retry, multiple accepted answers, answer normalization and missing-character edge cases. Keep comparison and grading separate from scheduling; retain existing behavior for ordinary cards. Verify Vietnamese diacritics and Unicode normalization explicitly.
 2. Native undo and explicit reviewer actions exposed through a narrow, authorized JavaScript API where required.
 3. Additional provider functionality beyond API-03 is not approved; retain upstream capabilities and test permission/data boundaries.
-4. Pronunciation/audio behavior where required by typed-answer reviewing; confirm exact scope.
+4. Audio scope approved above; speech recognition and pronunciation scoring deferred.
 
 Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typed-retry-before-missing-character-fix-2026-12-02`, and preserved pre-cleanup backups. `Anki-Card-Retry`, `AndorsTrail-Anki-Combat`, and `KittensGame-WearOS` are separate projects; do not import their applications into this branch.
 
 ## Next milestone
 
-Build and test the upstream baseline first using its documented toolchain and CI, inspect actual APK identity and signing constraints, and record results. Then write acceptance criteria for the typed-answer/retry feature and implement it with regression tests. No APK has been produced and no tests have run as of this handoff. The approved API, global/per-deck normalization configuration ANY-answer mode (structured per-card editor and CSV import), and retry/rating scope are recorded above; other functional requirements, app identity and signing remain open decisions. No API implementation or build validation has occurred in this scope-definition step.
+Build and test the upstream baseline first using its documented toolchain and CI, inspect actual APK identity and signing constraints, and record results. Then write acceptance criteria for the typed-answer/retry feature and implement it with regression tests. No APK has been produced and no tests have run as of this handoff. The approved API, global/per-deck normalization configuration ANY-answer mode (structured per-card editor and CSV import), retry/rating, and audio scope are recorded above; other functional requirements, app identity and signing remain open decisions. No API implementation or build validation has occurred in this scope-definition step.
