@@ -89,8 +89,8 @@
         android:name="com.ichi2.anki.AnkiDroidApp"
         android:label="@string/app_name"
         android:allowBackup="true"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@drawable/noesis_launcher"
+        android:roundIcon="@drawable/noesis_launcher"
         android:windowSoftInputMode="adjustResize"
         android:usesCleartextTraffic="true"
         android:largeHeap="true"
@@ -286,7 +286,7 @@
 
             <!-- Tasker DO_SYNC intent -->
             <intent-filter>
-                <action android:name="com.ichi2.anki.DO_SYNC" />
+                <action android:name="${applicationId}.DO_SYNC" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

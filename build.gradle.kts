@@ -35,6 +35,13 @@ plugins {
     alias(libs.plugins.keeper) apply false
 }
 
+// A release channel selects both the application and library API identity.
+val noesisChannel = providers.gradleProperty("noesisChannel").orElse("production").get()
+require(noesisChannel in setOf("production", "development")) { "Invalid Noesis channel: $noesisChannel" }
+extra["noesisChannel"] = noesisChannel
+extra["noesisApplicationId"] =
+    "io.github.kd40000_dot.noesis" + if (noesisChannel == "development") ".dev" else ""
+
 val localProperties = Properties()
 if (project.rootProject.file("local.properties").exists()) {
     localProperties.load(project.rootProject.file("local.properties").inputStream())

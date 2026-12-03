@@ -42,14 +42,14 @@
                     android:id="@+id/app_logo"
                     android:layout_width="96dp"
                     android:layout_height="96dp"
-                    app:srcCompat="@drawable/ankidroid_logo" />
+                    app:srcCompat="@drawable/noesis_launcher" />
 
-                <ImageView
+                <TextView
                     android:id="@+id/about_app_name"
-                    android:layout_width="80dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:srcCompat="@drawable/ankidroid_txt"
-                    app:tint="?android:attr/textColor" />
+                    android:text="@string/app_name"
+                    android:textAppearance="?android:attr/textAppearanceLarge" />
 
                 <TextView
                     android:id="@+id/version"

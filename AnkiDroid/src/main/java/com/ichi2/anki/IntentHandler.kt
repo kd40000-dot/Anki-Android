@@ -408,7 +408,7 @@ class IntentHandler : AbstractIntentHandler() {
                     textMimeTypes.contains(mimeType) -> LaunchType.TEXT_IMPORT
                     else -> LaunchType.FILE_IMPORT
                 }
-            } else if ("com.ichi2.anki.DO_SYNC" == action) {
+            } else if ("${BuildConfig.APPLICATION_ID}.DO_SYNC" == action) {
                 LaunchType.SYNC
             } else if (intent.hasExtra(EXTRA_DECK_ID)) {
                 LaunchType.REVIEW

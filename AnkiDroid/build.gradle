@@ -43,6 +43,17 @@ idea {
 }
 
 def homePath = System.properties['user.home']
+def noesisChannel = rootProject.ext.noesisChannel
+def noesisApplicationId = rootProject.ext.noesisApplicationId
+def noesisDisplayName = noesisChannel == 'development' ? 'Noesis Dev' : 'Noesis'
+def signingPrefix = noesisChannel == 'development' ? 'NOESIS_DEV_' : 'NOESIS_PROD_'
+def signingInputs = ['KEYSTORE_PATH', 'STORE_PASSWORD', 'KEY_ALIAS', 'KEY_PASSWORD'].collectEntries {
+    [(it): System.getenv(signingPrefix + it)]
+}
+def hasReleaseSigning = signingInputs.values().every { it != null && !it.isBlank() }
+if (!hasReleaseSigning && signingInputs.values().any { it != null && !it.isBlank() }) {
+    throw new GradleException("Incomplete ${signingPrefix} signing configuration")
+}
 /**
  * Calculates the current git hash, invalidates configuration cache if changed
  * @example edf739d95bad7b370a6ed4398d46723f8219b3cd
@@ -83,7 +94,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ichi2.anki"
+        applicationId = noesisApplicationId
         buildConfigField "Boolean", "CI", (System.getenv("CI") == "true").toString()
         buildConfigField "String", "ACRA_URL", '"https://ankidroid.org/acra/report"'
         buildConfigField "String", "BACKEND_VERSION", "\"${libs.versions.ankiBackend.get()}\""
@@ -92,7 +103,11 @@ android {
         buildConfigField "long", "BUILD_TIME", buildTimeMillis.get()
         // whether UI elements linking to external donation pages are shown ('play' hides them)
         buildConfigField "Boolean", "SHOW_DONATE_LINKS", "true"
-        resValue "string", "app_name", "AnkiDroid"
+        resValue "string", "app_name", noesisDisplayName
+        resValue "color", "noesis_icon_background", noesisChannel == 'development' ? "#573C27" : "#24334A"
+        buildConfigField "String", "NOESIS_CHANNEL", "\"${noesisChannel}\""
+        buildConfigField "String", "NOESIS_UPSTREAM_VERSION", '"2.25.3"'
+        manifestPlaceholders = [noesisProviderPermission: "${noesisApplicationId}.permission.READ_WRITE_DATABASE"]
 
         // The version number is of the form:
         // <major>.<minor>.<maintenance>[dev|alpha<build>|beta<build>|]
@@ -115,14 +130,14 @@ android {
         //
         // This ensures the correct ordering between the various types of releases (dev < alpha < beta < release) which is
         // needed for upgrades to be offered correctly.
-        versionCode=22503300
+        versionCode=22504001
         // If you change this to a new version, you probably also want to update .gradle/workflows/milestone.yml for the new version...
-        versionName="2.25.3"
+        versionName="0.1.0-alpha.1"
         minSdk = libs.versions.minSdk.get().toInteger()
 
         // After #13695: change .tests_emulator.yml
         targetSdk = libs.versions.targetSdk.get().toInteger()
-        testApplicationId = "com.ichi2.anki.tests"
+        testApplicationId = "${noesisApplicationId}.tests"
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = 'com.ichi2.testutils.NewCollectionPathTestRunner'
 
@@ -152,17 +167,11 @@ android {
     }
     signingConfigs {
         release {
-            def keystorePath = System.getenv("KEYSTOREPATH")
-            if (keystorePath != null && !keystorePath.trim().isEmpty()) {
-                storeFile file(keystorePath)
-                storePassword System.getenv("KEYSTOREPWD") ?: System.getenv("KSTOREPWD")
-                keyAlias System.getenv("KEYALIAS")
-                keyPassword System.getenv("KEYPWD")
-            } else {
-                storeFile file("${rootDir}/tools/fallback-release-keystore.jks")
-                storePassword "Test@123"
-                keyAlias "my-key"
-                keyPassword "Test@123"
+            if (hasReleaseSigning) {
+                storeFile file(signingInputs.KEYSTORE_PATH)
+                storePassword signingInputs.STORE_PASSWORD
+                keyAlias signingInputs.KEY_ALIAS
+                keyPassword signingInputs.KEY_PASSWORD
             }
         }
     }
@@ -171,6 +180,8 @@ android {
             versionNameSuffix "-debug"
             debuggable true
             applicationIdSuffix ".debug"
+            resValue "string", "app_name", noesisDisplayName + " (Debug)"
+            manifestPlaceholders = [noesisProviderPermission: "${noesisApplicationId}.debug.permission.READ_WRITE_DATABASE"]
             splits.abi.universalApk = true // Build universal APK for debug always
             // Check Crash Reports page on developer wiki for info on ACRA testing
             // buildConfigField "String", "ACRA_URL", '"https://918f7f55-f238-436c-b34f-c8b5f1331fe5-bluemix.cloudant.com/acra-ankidroid/_design/acra-storage/_update/report"'
@@ -204,17 +215,10 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             testProguardFile 'proguard-test-rules.pro'
             splits.abi.universalApk = universalApkEnabled // Build universal APK for release with `-Duniversal-apk=true`
-            signingConfig = signingConfigs.release
-
-            // syntax: assembleRelease -PcustomSuffix="suffix" -PcustomName="New name"
-            if (project.hasProperty("customSuffix")) {
-                // the suffix needs a '.' at the start
-                applicationIdSuffix project.property("customSuffix").replaceFirst(/^\.*/, ".")
+            // No public fallback key: without provisioned channel credentials this APK is unsigned.
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.release
             }
-            if (project.hasProperty("customName")) {
-                resValue "string", "app_name", project.property("customName")
-            }
-
             resValue 'color', 'anki_foreground_icon_color_0', "#FF29B6F6"
             resValue 'color', 'anki_foreground_icon_color_1', "#FF0288D1"
         }

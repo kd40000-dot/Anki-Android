@@ -150,7 +150,7 @@ class SetupStorageTest : RobolectricTest() {
     }
 
     private val publicDirectory: String
-        get() = File(Environment.getExternalStorageDirectory(), "AnkiDroid").absolutePath
+        get() = File(File(Environment.getExternalStorageDirectory(), targetContext.packageName), "AnkiDroid").absolutePath
 
     /** `MANAGE_EXTERNAL_STORAGE` is granted */
     @SuppressLint("NewApi") // isExternalStorageManager requires R, guaranteed by @Config

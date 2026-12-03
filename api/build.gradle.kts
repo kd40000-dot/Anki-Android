@@ -9,6 +9,8 @@ plugins {
 group = "com.ichi2.anki"
 version = "2.0.0"
 
+val noesisApplicationId = rootProject.extra["noesisApplicationId"] as String
+
 configure<LibraryExtension> {
     namespace = "com.ichi2.anki.api"
 
@@ -24,18 +26,18 @@ configure<LibraryExtension> {
         buildConfigField(
             "String",
             "READ_WRITE_PERMISSION",
-            "\"com.ichi2.anki.permission.READ_WRITE_DATABASE\"",
+            "\"$noesisApplicationId.permission.READ_WRITE_DATABASE\"",
         )
-        buildConfigField("String", "AUTHORITY", "\"com.ichi2.anki.flashcards\"")
+        buildConfigField("String", "AUTHORITY", "\"$noesisApplicationId.flashcards\"")
     }
     buildTypes {
         debug {
             buildConfigField(
                 "String",
                 "READ_WRITE_PERMISSION",
-                "\"com.ichi2.anki.debug.permission.READ_WRITE_DATABASE\"",
+                "\"$noesisApplicationId.debug.permission.READ_WRITE_DATABASE\"",
             )
-            buildConfigField("String", "AUTHORITY", "\"com.ichi2.anki.debug.flashcards\"")
+            buildConfigField("String", "AUTHORITY", "\"$noesisApplicationId.debug.flashcards\"")
         }
         release {
             isMinifyEnabled = false

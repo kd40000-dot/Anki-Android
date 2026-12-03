@@ -130,7 +130,7 @@ fun getDefaultAnkiDroidDirectory(
     folder: AnkiDroidFolder = selectAnkiDroidFolder(context),
 ): File =
     when (folder) {
-        AnkiDroidFolder.PUBLIC -> legacyAnkiDroidDirectory(directoryName)
+        AnkiDroidFolder.PUBLIC -> legacyAnkiDroidDirectory(context, directoryName)
         AnkiDroidFolder.APP_PRIVATE -> File(getAppSpecificExternalAnkiDroidDirectory(context), directoryName)
     }
 
@@ -143,8 +143,10 @@ fun getDefaultAnkiDroidDirectory(
  *                       profile-specific layout.
  * @return Absolute path to the AnkiDroid directory in primary shared/external storage
  */
-private fun legacyAnkiDroidDirectory(directoryName: String = "AnkiDroid"): File =
-    File(Environment.getExternalStorageDirectory(), directoryName)
+private fun legacyAnkiDroidDirectory(
+    context: Context,
+    directoryName: String,
+): File = File(File(Environment.getExternalStorageDirectory(), context.packageName), directoryName)
 
 /**
  * Returns the absolute path to the AnkiDroid directory under the app-specific, primary/shared external storage

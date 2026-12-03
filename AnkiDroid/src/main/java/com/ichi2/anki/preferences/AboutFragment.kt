@@ -53,7 +53,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             SimpleDateFormat(DateFormat.getBestDateTimePattern(Locale.getDefault(), "d MMM yyyy"))
                 .format(Date(BuildConfig.BUILD_TIME))
 
-        binding.version.text = pkgVersionName
+        binding.version.text = "$pkgVersionName · AnkiDroid ${BuildConfig.NOESIS_UPSTREAM_VERSION}"
         binding.backendVersion.text =
             "(anki " + BackendBuildConfig.ANKI_DESKTOP_VERSION + " / " + BackendBuildConfig.ANKI_COMMIT_HASH.subSequence(0, 8) + ")"
         binding.fsrsVersion.text = Fsrs.displayVersion ?.let { version ->
