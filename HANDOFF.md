@@ -107,6 +107,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - The user enabled GitHub Actions on the fork. Previous workflow and handoff commits had no push or manual-dispatch runs when checked.
 - Added a comment-only workflow commit `92d56d1f08a71d56c74d490868bf538fc98b4f6a` to trigger the existing baseline workflow on `rebuild/main`. No Android source or build commands changed. Initial Actions query showed no run yet; compilation, APK and tests remain unverified. Check the push run for that exact SHA before attempting further retriggers. Handoff-only updates are excluded by the workflow filter.
 
+## Baseline SDK setup fix — 2026-12-03
+
+- Run 47101721093 failed before compiling: `sdkmanager: command not found` (exit 127). Checkout and JDK setup succeeded. No APK or tests produced.
+- Commit `1e2ecba992e9b3bcb320e61f75daa495186c61a0` adds `android-actions/setup-android@v3` before the SDK installation and explicitly checks that sdkmanager is available. The push triggers a fresh baseline run; no Android application source changed.
+- Verify build, APK artifact and tests from the new commit before proceeding to app identity/signing. Other upstream checks on the prior run were cancelled.
+
 ## Next milestone
 
 Build and test the upstream baseline first using its documented toolchain and CI, inspect actual APK identity and signing constraints, and record results. Then write acceptance criteria for the typed-answer/retry feature and implement it with regression tests. No APK has been produced and no tests have run as of this handoff. The approved API, global/per-deck normalization configuration ANY-answer mode (structured per-card editor and CSV import), retry/rating, and audio scope are recorded above; application identity and signing strategy are approved; technical implementation, secure provisioning, storage details and validation remain open. No API implementation or build validation has occurred in this scope-definition step.
