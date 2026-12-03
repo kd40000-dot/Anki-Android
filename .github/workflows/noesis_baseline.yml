@@ -1,5 +1,7 @@
 name: Noesis upstream baseline
 
+# Baseline validation trigger after repository Actions were enabled (2026-12-03).
+
 on:
   push:
     branches:
