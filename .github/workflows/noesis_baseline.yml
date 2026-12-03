@@ -1,0 +1,60 @@
+name: Noesis upstream baseline
+
+on:
+  push:
+    branches:
+      - rebuild/main
+    paths-ignore:
+      - HANDOFF.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noesis-baseline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up upstream JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: jetbrains
+          java-version: '21'
+
+      - name: Install Android SDK platform
+        run: sdkmanager 'platforms;android-36'
+
+      - name: Build unmodified upstream debug APK
+        run: ./gradlew :AnkiDroid:assembleFullDebug --stacktrace
+
+      - name: Upload baseline APK (test only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-baseline-debug-apks
+          path: AnkiDroid/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Run upstream application unit tests
+        run: ./gradlew :AnkiDroid:testFullDebugUnitTest --stacktrace
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-baseline-unit-test-reports
+          path: |
+            AnkiDroid/build/reports/tests/testFullDebugUnitTest/
+            AnkiDroid/build/test-results/testFullDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 14
