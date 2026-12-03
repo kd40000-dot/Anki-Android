@@ -33,8 +33,13 @@ jobs:
           distribution: jetbrains
           java-version: '21'
 
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+
       - name: Install Android SDK platform
-        run: sdkmanager 'platforms;android-36'
+        run: |
+          command -v sdkmanager
+          sdkmanager 'platforms;android-36'
 
       - name: Build unmodified upstream debug APK
         run: ./gradlew :AnkiDroid:assembleFullDebug --stacktrace
