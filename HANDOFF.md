@@ -79,13 +79,13 @@ User approved the recommended minimal audio extension, not the broader optional/
 
 - Name: Noesis; development display name: Noesis Dev.
 - Production application ID: `io.github.kd40000_dot.noesis`; development ID: `io.github.kd40000_dot.noesis.dev`. Keep upstream Kotlin namespace `com.ichi2.anki` unless a specific technical requirement warrants a change. Audit manifest authorities, provider contract, deep links, storage directories, permissions and external identifiers for variant isolation. Both variants must be able to coexist with each other and official AnkiDroid without sharing local data inadvertently.
-- Repository target: `kd40000-dot/noesis` (rename existing repository, retain history and old branches). Current repository remains `kd40000-dot/Anki-Android` until rename is actually confirmed. Existing rebuild integration branch remains `rebuild/main` for now; transition to stable `main` and development `develop` only with safe preservation of legacy refs and verified repository settings.
+- Repository renamed and verified as `kd40000-dot/Noesis` on 2026-12-03. Repository ID 1397127386 is unchanged; history and rebuild branch remain accessible. Existing rebuild integration branch remains `rebuild/main` for now; transition to stable `main` and development `develop` only with safe preservation of legacy refs and verified repository settings.
 - Retain upstream GPL licensing and attribution, clearly identify Noesis as an independent AnkiDroid fork.
 - Independent semantic versioning starting at `0.1.0-alpha.1`; progress through alpha, beta, release candidate, first stable `1.0.0`. Use monotonically increasing Android versionCode per application ID. Record upstream version/commit, Noesis version and channel in About/release metadata.
 - Permanent, separate production and development signing identities. Store private keys and passwords securely outside source control, with offline backups and appropriately scoped GitHub Actions secrets. Never generate a new key for routine updates. Verify certificate fingerprint, APK package/version, signature, installation isolation and same-ID update compatibility before distributing builds.
 - Automated builds/tests via GitHub Actions; distribute signed APKs through GitHub Releases with versioned release notes and checksums; support Obtainium-compatible releases. No additional analytics or Google Play Services requirement.
 - A new application ID means a fresh installation, not an in-place upgrade of prior custom APKs. Use supported collection export/import or backup/restore and validate migration with disposable data first.
-- Status: identity and strategy approved; package IDs, branding, signing credentials, CI and release distribution not yet configured or validated. Available GitHub controls do not expose repository renaming or secret provisioning; repository owner must perform those actions through GitHub settings or another authorized interface. Do not claim rename or signed release success without evidence.
+- Status: identity and strategy approved; package IDs, branding, signing credentials, CI and release distribution not yet configured or validated. Repository rename completed by owner; secret provisioning is still unavailable through the current GitHub controls. Do not claim rename or signed release success without evidence.
 
 ## Recovered feature inventory (provisional beyond the approved API requirements; verify exact behavior before implementation)
 
@@ -95,6 +95,12 @@ User approved the recommended minimal audio extension, not the broader optional/
 4. Audio scope approved above; speech recognition and pronunciation scoring deferred.
 
 Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typed-retry-before-missing-character-fix-2026-12-02`, and preserved pre-cleanup backups. `Anki-Card-Retry`, `AndorsTrail-Anki-Combat`, and `KittensGame-WearOS` are separate projects; do not import their applications into this branch.
+
+## Baseline CI checkpoint — 2026-12-03
+
+- Workflow: `.github/workflows/noesis_baseline.yml`, source commit `b4eb3fef7858cfc0e942be7dbde0cf1720c0d90f` on `rebuild/main`. No Android source changes. The workflow builds upstream `:AnkiDroid:assembleFullDebug`, uploads test-only APKs, then runs `:AnkiDroid:testFullDebugUnitTest` and archives reports.
+- Toolchain verified from upstream source: Gradle wrapper 9.7.1, JetBrains JDK 21, AGP 9.4.0, Kotlin 2.3.21, compile SDK 36. Baseline uses upstream debug application ID and ephemeral debug signing; not a Noesis release or a permanent signing identity.
+- Workflow committed successfully; the initial Actions query returned no push run for that commit. Build/test results are unverified. If no run appears, confirm Actions is enabled and manually dispatch the workflow when available. It currently exists only on the rebuild branch; GitHub manual dispatch may require the workflow to be on the default branch. Do not change legacy main merely to trigger it without preserving history. Handoff-only commits do not trigger this workflow.
 
 ## Next milestone
 
