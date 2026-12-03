@@ -26,6 +26,20 @@ The user approved the engineering policy and the following API requirements. Imp
 
 **Explicit exclusion:** application-specific permission exceptions, hard-coded caller allowlists, and debug permission bypasses. Standard Android/AnkiDroid permission and JavaScript authorization boundaries must apply to all callers. No companion app compatibility is an independent requirement. Document API contracts, versioning, errors and regression tests. Method signatures and detailed semantics remain to be designed against the upstream implementation.
 
+## Approved normalization configuration — 2026-12-03
+
+The user approved a dedicated global normalization page in the AnkiDroid options menu and independent overrides for each deck. This supersedes the earlier suggestion of relying on shared deck presets for normalization.
+
+- NORM-01: Provide an Answer normalization page in global Settings/Options. Configure the default typed-answer comparison rules in one place.
+- NORM-02: Provide an Answer normalization section in each deck's options. Each individual deck can override global values without affecting other decks, including decks sharing a scheduling preset.
+- NORM-03: Inherit global settings by default. Proposed UX: each rule can inherit, be enabled, or be disabled; show its effective value, and provide reset-to-global for individual rules and the entire deck. Changing global values affects only inherited settings. A deck uses its own settings, not a parent deck's overrides, unless a different hierarchy is explicitly approved. Use the actual card's deck when reviewing a parent deck; filtered-deck semantics require validation against upstream.
+- NORM-04: The native evaluator resolves effective normalization consistently for every accepted answer and the typed input. Preserve the original strings for display; require complete matching and avoid accepting an empty normalized answer as correct.
+- NORM-05: Existing collections must retain upstream behavior until custom comparison is explicitly enabled. Proposed master setting with inheritance and a reset-to-upstream option; do not silently change grading on upgrade.
+
+Candidate independently configurable rules from the prior design discussion: Unicode canonical equivalence, Unicode compatibility equivalence, case insensitivity, trim surrounding whitespace, collapse internal whitespace, ignore whitespace, ignore diacritics, ignore punctuation, normalize quotation marks, normalize dash characters, treat hyphens as spaces, and ignore word order. The exact defaults, transformations, conflict resolution/order, and profile UI are still design decisions, not separately approved requirements. Card-template overrides are not part of this approved configuration scope. Storage, sync/backup semantics, migration, and handling of filtered decks must be designed and tested without changing native scheduler behavior.
+
+Acceptance tests: changes to global defaults propagate to inheriting decks; explicitly overridden values remain stable; two decks sharing a preset can use different rules; resetting restores inheritance; mixed-deck review resolves rules for the current card; ordinary cards remain unaffected; persistence/restart and deck deletion/rename are handled correctly; normalization rules do not introduce unintended incomplete-answer matches.
+
 ## Recovered feature inventory (provisional beyond the approved API requirements; verify exact behavior before implementation)
 
 1. Native typed-answer handling and retry, multiple accepted answers, answer normalization and missing-character edge cases. Keep comparison and grading separate from scheduling; retain existing behavior for ordinary cards. Verify Vietnamese diacritics and Unicode normalization explicitly.
@@ -37,4 +51,4 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 
 ## Next milestone
 
-Build and test the upstream baseline first using its documented toolchain and CI, inspect actual APK identity and signing constraints, and record results. Then write acceptance criteria for the typed-answer/retry feature and implement it with regression tests. No APK has been produced and no tests have run as of this handoff. The approved API scope is recorded above; other functional requirements, app identity and signing remain open decisions. No API implementation or build validation has occurred in this scope-definition step.
+Build and test the upstream baseline first using its documented toolchain and CI, inspect actual APK identity and signing constraints, and record results. Then write acceptance criteria for the typed-answer/retry feature and implement it with regression tests. No APK has been produced and no tests have run as of this handoff. The approved API and global/per-deck normalization configuration scope are recorded above; other functional requirements, app identity and signing remain open decisions. No API implementation or build validation has occurred in this scope-definition step.
