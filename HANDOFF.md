@@ -102,6 +102,11 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Toolchain verified from upstream source: Gradle wrapper 9.7.1, JetBrains JDK 21, AGP 9.4.0, Kotlin 2.3.21, compile SDK 36. Baseline uses upstream debug application ID and ephemeral debug signing; not a Noesis release or a permanent signing identity.
 - Workflow committed successfully; the initial Actions query returned no push run for that commit. Build/test results are unverified. If no run appears, confirm Actions is enabled and manually dispatch the workflow when available. It currently exists only on the rebuild branch; GitHub manual dispatch may require the workflow to be on the default branch. Do not change legacy main merely to trigger it without preserving history. Handoff-only commits do not trigger this workflow.
 
+## Baseline retrigger — 2026-12-03
+
+- The user enabled GitHub Actions on the fork. Previous workflow and handoff commits had no push or manual-dispatch runs when checked.
+- Added a comment-only workflow commit `92d56d1f08a71d56c74d490868bf538fc98b4f6a` to trigger the existing baseline workflow on `rebuild/main`. No Android source or build commands changed. Initial Actions query showed no run yet; compilation, APK and tests remain unverified. Check the push run for that exact SHA before attempting further retriggers. Handoff-only updates are excluded by the workflow filter.
+
 ## Next milestone
 
 Build and test the upstream baseline first using its documented toolchain and CI, inspect actual APK identity and signing constraints, and record results. Then write acceptance criteria for the typed-answer/retry feature and implement it with regression tests. No APK has been produced and no tests have run as of this handoff. The approved API, global/per-deck normalization configuration ANY-answer mode (structured per-card editor and CSV import), retry/rating, and audio scope are recorded above; application identity and signing strategy are approved; technical implementation, secure provisioning, storage details and validation remain open. No API implementation or build validation has occurred in this scope-definition step.
