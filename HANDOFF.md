@@ -40,6 +40,15 @@ Candidate independently configurable rules from the prior design discussion: Uni
 
 Acceptance tests: changes to global defaults propagate to inheriting decks; explicitly overridden values remain stable; two decks sharing a preset can use different rules; resetting restores inheritance; mixed-deck review resolves rules for the current card; ordinary cards remain unaffected; persistence/restart and deck deletion/rename are handled correctly; normalization rules do not introduce unintended incomplete-answer matches.
 
+## Approved multiple-answer scope — 2026-12-03
+
+- MULTI-01: Initially support ANY-answer mode only: a typed response is correct if it completely matches at least one explicitly accepted alternative under the effective normalization rules.
+- MULTI-02: Keep the design extensible to a future ALL-answers mode, but do not implement, expose or promise ALL mode in this release. Separate expected-answer parsing, normalization, matching policy and reviewer/scheduler integration. Use a simple structured list of alternatives and a comparison result that can identify the matched alternative; avoid hardcoding the any-match assumption in the reviewer or API. Introduce only abstractions justified by current functionality.
+- MULTI-03: Proposed acceptance tests: first/middle/last alternative matches, no match, incomplete matches, duplicate alternatives, blank alternatives, normalization-induced duplicates, literal separators, Unicode and ordinary single-answer behavior. Native validation must use the same matcher so it does not veto valid alternatives.
+- The syntax for defining accepted alternatives (delimiters, line breaks, escaping, opt-in and configuration location) remains open; do not silently split existing single-answer fields. Determine how original alternatives and answer diffs are displayed before implementation.
+
+The user also explicitly confirmed the NORM-03 rule that toggling an override back to the current global value preserves the override until Reset is pressed.
+
 ## Recovered feature inventory (provisional beyond the approved API requirements; verify exact behavior before implementation)
 
 1. Native typed-answer handling and retry, multiple accepted answers, answer normalization and missing-character edge cases. Keep comparison and grading separate from scheduling; retain existing behavior for ordinary cards. Verify Vietnamese diacritics and Unicode normalization explicitly.
@@ -51,4 +60,4 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 
 ## Next milestone
 
-Build and test the upstream baseline first using its documented toolchain and CI, inspect actual APK identity and signing constraints, and record results. Then write acceptance criteria for the typed-answer/retry feature and implement it with regression tests. No APK has been produced and no tests have run as of this handoff. The approved API and global/per-deck normalization configuration scope are recorded above; other functional requirements, app identity and signing remain open decisions. No API implementation or build validation has occurred in this scope-definition step.
+Build and test the upstream baseline first using its documented toolchain and CI, inspect actual APK identity and signing constraints, and record results. Then write acceptance criteria for the typed-answer/retry feature and implement it with regression tests. No APK has been produced and no tests have run as of this handoff. The approved API, global/per-deck normalization configuration and ANY-answer mode scope are recorded above; other functional requirements, app identity and signing remain open decisions. No API implementation or build validation has occurred in this scope-definition step.
