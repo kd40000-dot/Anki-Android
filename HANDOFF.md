@@ -113,6 +113,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Commit `1e2ecba992e9b3bcb320e61f75daa495186c61a0` adds `android-actions/setup-android@v3` before the SDK installation and explicitly checks that sdkmanager is available. The push triggers a fresh baseline run; no Android application source changed.
 - Verify build, APK artifact and tests from the new commit before proceeding to app identity/signing. Other upstream checks on the prior run were cancelled.
 
+## Baseline preinstalled SDK fix — 2026-12-03
+
+- Run 47102802273 failed in android-actions/setup-android@v3, before compilation. Logs confirmed preinstalled command-line tools 20.0 at /usr/local/lib/android/sdk/cmdline-tools/latest; the action downloaded version 16.0 and failed installing obsolete package 'tools'. No APK or tests produced.
+- Commit 32c68924bf852c63e780c9697e6596765e91e5e1 removes the setup action, resolves the existing SDK root, validates the executable and invokes sdkmanager by its absolute path only if platform 36 is absent. It exports SDK environment variables and checks android.jar before Gradle. No application source changes.
+- Verify the new push run, APK and tests; do not assume success until confirmed.
+
 ## Next milestone
 
 Build and test the upstream baseline first using its documented toolchain and CI, inspect actual APK identity and signing constraints, and record results. Then write acceptance criteria for the typed-answer/retry feature and implement it with regression tests. No APK has been produced and no tests have run as of this handoff. The approved API, global/per-deck normalization configuration ANY-answer mode (structured per-card editor and CSV import), retry/rating, and audio scope are recorded above; application identity and signing strategy are approved; technical implementation, secure provisioning, storage details and validation remain open. No API implementation or build validation has occurred in this scope-definition step.
