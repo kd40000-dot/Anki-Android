@@ -139,6 +139,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Failure: IntentHandlerTest.syncIntentReturnsSync expected SYNC but got DEFAULT_START_APP_IF_NEW. The old test uses the upstream com.ichi2.anki.DO_SYNC action, which the identity commit intentionally replaced with the package-specific action. Update the test for the new contract and verify obsolete/other-variant actions do not initiate sync; do not restore the shared action merely to pass the test.
 - APK artifact 15727840980 and test report artifact 15731243320 exist until 2026-12-17. Debug-only, not a validated release. No application fix made during this check.
 
+## Sync intent regression tests — 2026-12-04
+
+- User confirmed the first branded debug APK installs and runs. This is a user-reported smoke test, not yet comprehensive coexistence or collection validation.
+- Test-only commit `b90b3b49692107b83ea186b4bc53c4016f0c5ca8` updates IntentHandlerTest.syncIntentReturnsSync to use BuildConfig.APPLICATION_ID, adds rejection tests for official/legacy AnkiDroid sync actions and all other Noesis production/development/debug IDs. Negative assertions expect the existing default launch behavior rather than SYNC. No production code change; no test removed or skipped.
+- Push triggers CI; check test result for this exact commit before declaring the regression resolved. Both-channel CI and permanent signing remain outstanding.
+
 ## Next milestone
 
 Validate the Noesis identity commit in CI, address regressions, add explicit checks for production and development release identities and install isolation. Securely provision the two permanent signing identities and verify APK upgrade compatibility before implementing approved functional features. Full integration and quality checks, secure key provisioning, and technical storage design remain open. No custom answer/API features have been implemented yet.
