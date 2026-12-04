@@ -184,6 +184,11 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Both unsigned release builds failed at :AnkiDroid:lintVitalFullRelease with one UnusedResources error for R.mipmap.ic_launcher_round (reported at mipmap-hdpi/ic_launcher_round.png). Our rebranding redirected the manifest away from the original round icon. Remove obsolete round-icon resource variants after checking references; retain strict lint and current Noesis branding. Release manifest verification skipped. No signed APK yet.
 - Production unit test task succeeded in 15m 55s; development in 17m 31s. JDK rate-limit mitigation and debug manifest permission fix verified by this run. No runtime fix committed during status check.
 
+## Release round-icon resource cleanup — 2026-12-04
+
+- Commit `0a9d1bc7189a786285b24aa86a4e7dcca89bb43f` deletes six unused upstream ic_launcher_round resources (five density PNGs and adaptive XML). All repository Android manifests checked: the only roundIcon attribute points to @drawable/noesis_launcher. GitHub code search returned no ic_launcher_round references, although search indexing cannot establish exhaustiveness; release lint independently identified this resource as unused.
+- Existing Noesis icons and strict lint configuration unchanged. No signing material changed; no new install required. Push triggers both-channel CI; verify release lint, APK assembly and release manifest checks before manually dispatching signed development candidate.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
