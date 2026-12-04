@@ -207,6 +207,13 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Commits 3e07c4a16ba3a267cd8ce6f7572c839631249418 and f0bfe808951a55aebb84cfcb6df1dff1159cbc75 replace fragile shell matching with Python parser supporting both formats, exactly one signer and all observed certificate digests matching pinned identity. Eight equivalent parser cases run locally and passed; repository self-tests run before Gradle in signed workflow. Cryptographic apksigner exit and manifest checks retained. No application changes. Signing-only commits deliberately use [skip ci] to avoid another unrelated application matrix, manual dispatch unaffected.
 - Owner must manually dispatch a NEW Noesis signed candidate run on rebuild/main, development (not rerun old commit). APK download and device installation/upgrade testing still pending; production signing not configured.
 
+## First permanently signed development candidate delivered — 2026-12-04
+
+- Manual workflow [47359361530](https://github.com/kd40000-dot/Noesis/actions/runs/47359361530), source 0b5acd58989955cb21ceb91e2d11c2f85692e2c1, completed successfully: certificate parser self-tests, universal release assembly, APK manifest identity and pinned certificate verification, artifact upload all passed.
+- Download [artifact 15854033751](https://github.com/kd40000-dot/Noesis/actions/runs/47359361530/artifacts/15854033751), noesis-development-signed-candidate, 49,535,680 bytes ZIP, expires 2026-12-18 15:06 UTC. Contains noesis-development.apk and SHA256SUMS.txt. ZIP artifact digest sha256:0a476ff3428a5983ebbaf85468216c554ec87ef03a110e1566bae6c5d2730b8d (not APK digest).
+- Development application ID io.github.kd40000_dot.noesis.dev, version 0.1.0-alpha.1, base code 22504001. Permanent development certificate verified by CI. Device installation, actual data persistence and upgrade testing still pending; production signing not configured. Do not remove prior app or debug package to install this distinct application ID. No public GitHub Release yet.
+- Next: owner installs signed candidate and smoke-tests with disposable collection, then validate next signed higher-versionCode update with retained collection before relying on permanent upgrade path. No new application changes made during build check.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
