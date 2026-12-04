@@ -101,7 +101,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: noesis-${{ matrix.channel }}-debug-apks
+          name: INTERNAL-TEST-ONLY-noesis-${{ matrix.channel }}-debug-apks
           path: AnkiDroid/build/outputs/apk/full/debug/*.apk
           if-no-files-found: warn
           retention-days: 14
@@ -167,11 +167,18 @@ jobs:
       - name: Compile unsigned release variant
         run: ./gradlew :AnkiDroid:assembleFullRelease -PnoesisChannel="$NOESIS_CHANNEL" -PabiFilter=arm64-v8a --stacktrace
 
+      - name: Mark unsigned APKs as non-installable
+        run: |
+          mkdir -p internal-unsigned
+          for apk in AnkiDroid/build/outputs/apk/full/release/*.apk; do
+            cp "$apk" "internal-unsigned/$(basename "$apk").unsigned"
+          done
+
       - name: Upload unsigned release APK for verification only
         uses: actions/upload-artifact@v4
         with:
-          name: noesis-${{ matrix.channel }}-unsigned-release
-          path: AnkiDroid/build/outputs/apk/full/release/*.apk
+          name: INTERNAL-DO-NOT-INSTALL-noesis-${{ matrix.channel }}-unsigned-release
+          path: internal-unsigned/*.apk.unsigned
           if-no-files-found: error
           retention-days: 14
 
@@ -192,9 +199,10 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: noesis-${{ matrix.channel }}-unsigned-release
+          name: INTERNAL-DO-NOT-INSTALL-noesis-${{ matrix.channel }}-unsigned-release
           path: unsigned-release
       - name: Verify unsigned release identity and manifest
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          for apk in unsigned-release/*.apk.unsigned; do mv "$apk" "${apk%.unsigned}"; done
           python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" release unsigned-release/*.apk

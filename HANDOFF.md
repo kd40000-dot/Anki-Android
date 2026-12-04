@@ -246,6 +246,14 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Run [47412499919](https://github.com/kd40000-dot/Noesis/actions/runs/47412499919) on commit e174a8e1a81b2ca6a1b4abaeffdb6820755f6554 completed all seven jobs successfully: preflight, both debug/unit test matrices, both release compilation/lint and both release manifest verification jobs. The title maxLength and analytics classification fixes are validated. Native settings storage and UI automated validation complete.
 - Next: implement deterministic answer normalization engine and regression tests, then integrate opt-in native typed-answer comparison. No signed release or device UI test yet. Retain upstream comparison behavior when disabled. Sync/export/backup compatibility still pending. No application changes made during this status check.
 
+## Signed distribution and version-code migration — 2026-12-04
+
+- User reported INSTALL_PARSE_FAILED_NO_CERTIFICATES when attempting update; screenshot showed alpha.1 with versionCode 322504001, consistent with unsigned ARM64 CI output. Latest CI contained no signed candidate. Exact attempted APK not inspected; do not uninstall or change key.
+- Move to 0.1.0-alpha.2, base 22504002, uniform release code 422504002 (fixed +400000000 for every release output, above highest legacy split 422504001). Debug stays base with separate package ID. Manifest verifier now requires exact code, tests reject older codes and old split offset. No scheduler or grading changes.
+- Internal CI unsigned artifacts now have .apk.unsigned suffix and INTERNAL-DO-NOT-INSTALL name, restored to .apk in verification job; debug artifacts explicitly test-only. Historical artifacts unchanged.
+- Manual signed candidate workflow retains existing signing and cert verification, adds release metadata, tests and optional publish (default true), separate least-privilege publishing job without signing secrets. Publish verified universal APK and checksums to channel-specific GitHub Release, development prerelease, duplicate tags and non-increasing version codes rejected against all channel releases. No release published yet. Public repository; publishing makes APK public. Production key still unconfigured.
+- Next: CI verify new version and workflow, then manually dispatch development signed candidate with publish enabled. Validate update in place with existing collection; no uninstall. Normalization engine remains next feature stage.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.

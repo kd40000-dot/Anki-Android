@@ -24,10 +24,8 @@ def verify_manifest(xml, apk, package, build_type, version, version_code):
     require(root.get("package") == package, f"{apk}: wrong application ID: {root.get('package')}")
     require(root.get(ANDROID + "versionName") == version, f"{apk}: wrong versionName")
     actual_code = int(root.get(ANDROID + "versionCode"))
-    valid_codes = {version_code}
-    if build_type == "release":
-        valid_codes.update(version_code + offset * 100_000_000 for offset in range(1, 5))
-    require(actual_code in valid_codes, f"{apk}: unexpected versionCode {actual_code}")
+    expected_code = version_code + (400_000_000 if build_type == "release" else 0)
+    require(actual_code == expected_code, f"{apk}: unexpected versionCode {actual_code}, expected {expected_code}")
 
     app = root.find("application")
     require(app is not None, f"{apk}: no application element")
