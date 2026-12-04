@@ -47,11 +47,35 @@ class IntentHandlerTest {
 
     @Test
     fun syncIntentReturnsSync() {
-        val intent = Intent("com.ichi2.anki.DO_SYNC")
+        val intent = Intent("${BuildConfig.APPLICATION_ID}.DO_SYNC")
 
         val expected = getLaunchType(intent)
 
         assertThat(expected, equalTo(LaunchType.SYNC))
+    }
+
+    @Test
+    fun upstreamSyncIntentsDoNotTriggerSync() {
+        for (packageName in listOf("com.ichi2.anki", "com.ichi2.anki.debug", "com.ichi2.anki.retry")) {
+            val action = "$packageName.DO_SYNC"
+            assertThat(action, getLaunchType(Intent(action)), equalTo(LaunchType.DEFAULT_START_APP_IF_NEW))
+        }
+    }
+
+    @Test
+    fun otherNoesisVariantSyncIntentsDoNotTriggerSync() {
+        val packageNames =
+            listOf(
+                "io.github.kd40000_dot.noesis",
+                "io.github.kd40000_dot.noesis.dev",
+                "io.github.kd40000_dot.noesis.debug",
+                "io.github.kd40000_dot.noesis.dev.debug",
+            )
+
+        for (packageName in packageNames.filterNot { it == BuildConfig.APPLICATION_ID }) {
+            val action = "$packageName.DO_SYNC"
+            assertThat(action, getLaunchType(Intent(action)), equalTo(LaunchType.DEFAULT_START_APP_IF_NEW))
+        }
     }
 
     @Test
