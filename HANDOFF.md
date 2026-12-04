@@ -178,6 +178,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Known upstream issue actions/setup-java#1221 documents JetBrains discovery ignoring the token input unless GITHUB_TOKEN is explicitly exported. Commit `0444d7dcba6cb27027936e55c708228ebcdae4a1` upgrades setup-java to v5 and explicitly supplies the automatically issued read-only GitHub token as a step-local environment variable in both Noesis CI and signed-candidate workflows. No personal token or new signing secret required. New CI run must verify the fix; signing remains gated on green CI.
 - Existing upstream workflow definitions remain unchanged. No application source changes.
 
+## Two-channel debug validation passed; release lint blocker — 2026-12-04
+
+- CI run [47316348631](https://github.com/kd40000-dot/Noesis/actions/runs/47316348631), commit 0444d7dcba6cb27027936e55c708228ebcdae4a1: both jobs completed JDK and SDK setup, built debug APKs, passed the strict APK manifest verifier for all four ABI outputs per channel, uploaded debug APKs, passed application unit tests and uploaded reports. Conflict scan passed. Independent upstream lint/unit/emulator workflows cancelled.
+- Both unsigned release builds failed at :AnkiDroid:lintVitalFullRelease with one UnusedResources error for R.mipmap.ic_launcher_round (reported at mipmap-hdpi/ic_launcher_round.png). Our rebranding redirected the manifest away from the original round icon. Remove obsolete round-icon resource variants after checking references; retain strict lint and current Noesis branding. Release manifest verification skipped. No signed APK yet.
+- Production unit test task succeeded in 15m 55s; development in 17m 31s. JDK rate-limit mitigation and debug manifest permission fix verified by this run. No runtime fix committed during status check.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
