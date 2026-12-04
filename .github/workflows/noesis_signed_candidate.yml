@@ -33,6 +33,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Test certificate report parser
+        run: python3 tools/verify_noesis_certificate.py --self-test
+
       - name: Set up upstream JDK
         uses: actions/setup-java@v5
         env:
@@ -103,11 +106,7 @@ jobs:
           test -x "$apksigner"
           report="$("$apksigner" verify --verbose --print-certs "$apk")"
           printf '%s\n' "$report"
-          actual="$(printf '%s\n' "$report" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
-          expected="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')"
-          [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
-          test "$actual" = "$expected"
-          test "$(printf '%s\n' "$report" | grep -c '^Signer #[0-9]* certificate SHA-256 digest: ')" -eq 1
+          printf '%s\n' "$report" | python3 tools/verify_noesis_certificate.py "$EXPECTED_CERT_SHA256"
           mkdir -p signed-candidate
           cp "$apk" "signed-candidate/noesis-$NOESIS_CHANNEL.apk"
           (cd signed-candidate && sha256sum ./*.apk > SHA256SUMS.txt)
