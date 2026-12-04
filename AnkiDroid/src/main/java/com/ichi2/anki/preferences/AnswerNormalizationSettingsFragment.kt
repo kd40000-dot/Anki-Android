@@ -72,6 +72,7 @@ class AnswerNormalizationSettingsFragment : SettingsFragment() {
                 if (deckId != null) {
                     val reset =
                         Preference(context).apply {
+                            key = row.key + ".reset"
                             order = rule.ordinal * 2 + 1
                             isPersistent = false
                             title = getString(R.string.noesis_normalization_reset_rule, row.title)
@@ -90,6 +91,7 @@ class AnswerNormalizationSettingsFragment : SettingsFragment() {
         if (deckId != null) {
             resetAll =
                 Preference(context).apply {
+                    key = "noesis_normalization_reset_all"
                     order = -2
                     isPersistent = false
                     setTitle(R.string.noesis_normalization_reset_all)
