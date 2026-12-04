@@ -241,6 +241,11 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Fix: add maxLength="41" to all 14 normalization title strings and explicitly classify the 14 new keys in PreferencesAnalyticsTest.excludedPrefs. No new keys added to runtime analytics allowlist; the existing upstream screen/tap analytics behavior is not changed by this patch. No normalization logic or scheduler changes.
 - Re-run CI to verify lint, all application tests and release manifests. Do not sign a new candidate until normalization functionality and the corrected UI are validated.
 
+## Native normalization settings CI validated — 2026-12-04
+
+- Run [47412499919](https://github.com/kd40000-dot/Noesis/actions/runs/47412499919) on commit e174a8e1a81b2ca6a1b4abaeffdb6820755f6554 completed all seven jobs successfully: preflight, both debug/unit test matrices, both release compilation/lint and both release manifest verification jobs. The title maxLength and analytics classification fixes are validated. Native settings storage and UI automated validation complete.
+- Next: implement deterministic answer normalization engine and regression tests, then integrate opt-in native typed-answer comparison. No signed release or device UI test yet. Retain upstream comparison behavior when disabled. Sync/export/backup compatibility still pending. No application changes made during this status check.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
