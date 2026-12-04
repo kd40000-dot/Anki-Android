@@ -153,6 +153,11 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Owner must generate and back up separate permanent keys locally, configure environments/secrets and public fingerprints, and make the validated integration branch the default (or establish an equivalent trusted dispatch entry point) for manual workflow dispatch. Current connector cannot provision secrets or change default branch. Instructions in docs/noesis-signing.md. Never share keys in chat or commit them. No keys generated or provisioned, signed workflow not run, no release published. Cross-release versionCode monotonicity checks and guarded GitHub Releases/Obtainium publishing remain pending. Device coexistence and upgrade validation remain pending.
 - Both-channel CI checks and signed workflow are newly authored and unverified. Next check CI, resolve failures, provision development signing, and validate the first signed development APK before feature implementation.
 
+## Development signing certificate — 2026-12-04
+
+- Owner supplied the public SHA-256 certificate fingerprint for the locally generated Noesis Dev signing key (alias noesis-dev, planned PKCS12 keystore noesis-dev.p12): `85:E9:A6:D2:DF:9A:F9:30:E9:5F:32:E9:91:2A:B3:59:ED:64:8F:2F:1C:2E:5A:D4:70:E3:E6:9C:45:A9:BF:EE`.
+- Public fingerprint recorded for future verification. Private key and passwords remain with owner; no credentials received or provisioned. Owner still needs encrypted backup, environment secrets and CERT_SHA256 variable, and manual workflow availability. No signed APK has yet been verified against this fingerprint.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
