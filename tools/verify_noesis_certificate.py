@@ -31,7 +31,7 @@ def verify_certificate(report, expected):
 
 class CertificateTests(unittest.TestCase):
     fingerprint = "85e9a6d2df9af930e95f32e9912ab359ed648f2f1c2e5ad470e3e69c45a9bfee"
-    pinned = ":".join(fingerprint[i:i+2].upper() for i in range(0, 64, 2))
+    pinned = "85:E9:A6:D2:DF:9A:F9:30:E9:5F:32:E9:91:2A:B3:59:ED:64:8F:2F:1C:2E:5A:D4:70:E3:E6:9C:45:A9:BF:EE"
 
     def test_observed_v2_output(self):
         report = ("Verifies\nVerified using v2 scheme (APK Signature Scheme v2): true\n"
