@@ -158,6 +158,14 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Owner supplied the public SHA-256 certificate fingerprint for the locally generated Noesis Dev signing key (alias noesis-dev, planned PKCS12 keystore noesis-dev.p12): `85:E9:A6:D2:DF:9A:F9:30:E9:5F:32:E9:91:2A:B3:59:ED:64:8F:2F:1C:2E:5A:D4:70:E3:E6:9C:45:A9:BF:EE`.
 - Public fingerprint recorded for future verification. Private key and passwords remain with owner; no credentials received or provisioned. Owner still needs encrypted backup, environment secrets and CERT_SHA256 variable, and manual workflow availability. No signed APK has yet been verified against this fingerprint.
 
+## Development key provisioned; CI follow-up — 2026-12-04
+
+- Owner reports backup to Ventoy exFAT flash drive (PKCS12 itself password-protected, drive not encrypted), and all four noesis-development environment secrets plus CERT_SHA256 configured. Credentials were not read or independently verified; no signing attempt yet.
+- Test-only run [47300235275](https://github.com/kd40000-dot/Noesis/actions/runs/47300235275) succeeded, including application unit tests after sync intent regression changes (Gradle test task BUILD SUCCESSFUL, 13m 16s).
+- Both debug channels compiled in run [47300817598](https://github.com/kd40000-dot/Noesis/actions/runs/47300817598), but manifest verifier falsely rejected the observed exact debug-only LeakCanary authority com.squareup.leakcanary.fileprovider.<applicationId>. The provider is package-specific. Unit tests and unsigned release compilation were skipped in that matrix.
+- Fix commit `722c076ef8911b1ecc46ce52b6ae13b4e673ec00` allows only that exact authority in debug builds; all other authority checks unchanged. Fresh matrix [47309086451](https://github.com/kd40000-dot/Noesis/actions/runs/47309086451) in progress.
+- Repository default remains legacy main. Connector exposes no workflow_dispatch or default-branch update operation. Owner must switch default to rebuild/main (preserve legacy main), or establish trusted dispatch on default branch, then manually run Noesis signed candidate for development on rebuild/main after CI passes. Do not use any key for unvalidated code. No signed APK produced yet.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
