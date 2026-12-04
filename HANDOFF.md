@@ -214,6 +214,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Development application ID io.github.kd40000_dot.noesis.dev, version 0.1.0-alpha.1, base code 22504001. Permanent development certificate verified by CI. Device installation, actual data persistence and upgrade testing still pending; production signing not configured. Do not remove prior app or debug package to install this distinct application ID. No public GitHub Release yet.
 - Next: owner installs signed candidate and smoke-tests with disposable collection, then validate next signed higher-versionCode update with retained collection before relying on permanent upgrade path. No new application changes made during build check.
 
+## On-device signed development candidate validation — 2026-12-04
+
+- Owner reports the app upgraded on device and functions correctly after installing the signed development candidate from run 47359361530. Device smoke test therefore owner-confirmed successful.
+- Exact preceding installed package/version, retained collection contents and whether this was a versionCode-increasing update were not separately documented. Do not equate this report with a controlled same-package, same-certificate, increasing-versionCode collection-preservation test. Verify that explicitly with the next signed development feature build rather than spending another build solely on version increment.
+- Permanent development signing and signed APK delivery are validated. Production key generation/provisioning and release distribution remain pending; feature implementation can proceed on development channel without production credentials.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
