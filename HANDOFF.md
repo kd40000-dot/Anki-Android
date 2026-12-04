@@ -254,6 +254,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Manual signed candidate workflow retains existing signing and cert verification, adds release metadata, tests and optional publish (default true), separate least-privilege publishing job without signing secrets. Publish verified universal APK and checksums to channel-specific GitHub Release, development prerelease, duplicate tags and non-increasing version codes rejected against all channel releases. No release published yet. Public repository; publishing makes APK public. Production key still unconfigured.
 - Next: CI verify new version and workflow, then manually dispatch development signed candidate with publish enabled. Validate update in place with existing collection; no uninstall. Normalization engine remains next feature stage.
 
+## Version-code migration CI passed — 2026-12-04
+
+- Run [47439333636](https://github.com/kd40000-dot/Noesis/actions/runs/47439333636), source bab45bec65cea2f01b61530dd20b7b6bbca05569, passed all seven jobs, including both release manifest verifications under the uniform 422504002 release version code (alpha.2), both debug/unit test matrices and preflight. Internal unsigned artifact separation verified by successful release verification jobs.
+- Follow-up 3957b22e6abbf4db8b1ea705363f623f3326b8cc rejects pre-existing Git tags even when no corresponding release exists; publishing path itself remains untested. No application changes in follow-up.
+- Owner can now dispatch a new Noesis signed candidate workflow on rebuild/main, development, publish enabled. Connector has no workflow dispatch operation. Verify release upload and update on device with retained collection before declaring distribution milestone complete. No production key yet; no new signed release generated during this status check.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
