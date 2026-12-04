@@ -172,6 +172,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - CI run 47309086451 compiled both debug channels but failed the next manifest check: both requested the old com.ichi2.anki.debug.permission.READ_WRITE_DATABASE alongside the intended package-specific permission. The old request came from api/src/debug/AndroidManifest.xml. Commit 9495bbb519955382b2d9a9c01b0d0dfcbf45107d removes the redundant upstream permission; main API manifest already requests the correct variant permission. Existing strict manifest checks unchanged. Both channels must pass CI before signing; no signed APK produced.
 - Once CI is green, owner can manually dispatch Noesis signed candidate from Actions, branch rebuild/main, channel development. Development credentials are owner-confirmed configured but not verified by signing yet.
 
+## JetBrains JDK API rate limiting — 2026-12-04
+
+- Run 47315746095 production job failed during setup-java@v4 with GitHub API rate limit exceeded for the runner IP. Development was compiling when checked. Not a signing failure or application compilation failure.
+- Known upstream issue actions/setup-java#1221 documents JetBrains discovery ignoring the token input unless GITHUB_TOKEN is explicitly exported. Commit `0444d7dcba6cb27027936e55c708228ebcdae4a1` upgrades setup-java to v5 and explicitly supplies the automatically issued read-only GitHub token as a step-local environment variable in both Noesis CI and signed-candidate workflows. No personal token or new signing secret required. New CI run must verify the fix; signing remains gated on green CI.
+- Existing upstream workflow definitions remain unchanged. No application source changes.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
