@@ -26,6 +26,7 @@ import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.libanki.DeckId
 import com.ichi2.anki.libanki.updateDeckConfigsRaw
 import com.ichi2.anki.observability.undoableOp
+import com.ichi2.anki.preferences.AnswerNormalizationSettingsFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.utils.openUrl
 import com.ichi2.anki.withProgress
@@ -154,7 +155,19 @@ class DeckOptions : PageFragment() {
         super.onViewCreated(view, savedInstanceState)
         launchCatchingTask {
             val deckName = withCol { decks.name(deckId, default = true) }
-            view.findViewById<MaterialToolbar>(R.id.toolbar).title = deckName
+            view.findViewById<MaterialToolbar>(R.id.toolbar).apply {
+                title = deckName
+                menu.add(R.string.noesis_normalization_title).setOnMenuItemClickListener {
+                    startActivity(
+                        SingleFragmentActivity.getIntent(
+                            requireContext(),
+                            AnswerNormalizationSettingsFragment::class,
+                            AnswerNormalizationSettingsFragment.argumentsForDeck(deckId),
+                        ),
+                    )
+                    true
+                }
+            }
         }
     }
 

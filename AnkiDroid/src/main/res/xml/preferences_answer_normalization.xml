@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/noesis_normalization_title"
+    android:key="@string/noesis_normalization_screen_key">
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_enabled_key"
+        android:title="@string/noesis_norm_enabled"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_canonical_unicode_key"
+        android:title="@string/noesis_norm_canonical_unicode"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_compatibility_unicode_key"
+        android:title="@string/noesis_norm_compatibility_unicode"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_ignore_case_key"
+        android:title="@string/noesis_norm_ignore_case"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_trim_whitespace_key"
+        android:title="@string/noesis_norm_trim_whitespace"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_collapse_whitespace_key"
+        android:title="@string/noesis_norm_collapse_whitespace"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_ignore_whitespace_key"
+        android:title="@string/noesis_norm_ignore_whitespace"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_ignore_diacritics_key"
+        android:title="@string/noesis_norm_ignore_diacritics"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_ignore_punctuation_key"
+        android:title="@string/noesis_norm_ignore_punctuation"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_normalize_quotes_key"
+        android:title="@string/noesis_norm_normalize_quotes"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_normalize_dashes_key"
+        android:title="@string/noesis_norm_normalize_dashes"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_hyphens_as_spaces_key"
+        android:title="@string/noesis_norm_hyphens_as_spaces"
+        android:persistent="false"
+        android:enabled="false" />
+    <SwitchPreferenceCompat
+        android:key="@string/noesis_norm_ignore_word_order_key"
+        android:title="@string/noesis_norm_ignore_word_order"
+        android:persistent="false"
+        android:enabled="false" />
+</PreferenceScreen>

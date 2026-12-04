@@ -307,6 +307,7 @@ fun getFragmentFromXmlRes(
     when (screen) {
         R.xml.preferences_general -> GeneralSettingsFragment()
         R.xml.preferences_reviewing -> ReviewingSettingsFragment()
+        R.xml.preferences_answer_normalization -> AnswerNormalizationSettingsFragment()
         R.xml.preferences_sync -> SyncSettingsFragment()
         R.xml.preferences_backup_limits -> BackupLimitsSettingsFragment()
         R.xml.preferences_custom_sync_server -> CustomSyncServerSettingsFragment()

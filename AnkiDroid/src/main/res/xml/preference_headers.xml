@@ -54,6 +54,12 @@
         app:summaryEntries="@array/reviewing_summary_entries">
     </com.ichi2.preferences.HeaderPreference>
 
+    <com.ichi2.preferences.HeaderPreference
+        android:fragment="com.ichi2.anki.preferences.AnswerNormalizationSettingsFragment"
+        android:key="@string/noesis_normalization_screen_key"
+        android:title="@string/noesis_normalization_title"
+        android:icon="@drawable/ic_tune_white" />
+
     <!-- Sync Preferences -->
     <com.ichi2.preferences.HeaderPreference
         android:fragment="com.ichi2.anki.preferences.SyncSettingsFragment"
