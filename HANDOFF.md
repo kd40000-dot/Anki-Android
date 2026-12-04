@@ -133,6 +133,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Added separate release signing environment inputs (`NOESIS_PROD_*`/`NOESIS_DEV_*`) and removed the upstream public fallback release key. Partial signing input fails; without credentials release output is unsigned and must not be distributed. Signing guide: `docs/noesis-signing.md`. Actual keys and GitHub secrets not created/provisioned; no permanent signed APK or release yet. Do not use upstream publishing workflows for releases.
 - Push triggered workflow [47117959405](https://github.com/kd40000-dot/Noesis/actions/runs/47117959405), initially in progress. Existing CI currently builds/tests production debug only; it is not the previously validated unmodified baseline run. Need confirm compilation and unit tests, add release manifest and both-channel artifact/package/permission checks, complete isolation and version/branding audits, and provision signing securely before release distribution.
 
+## First Noesis identity CI result — 2026-12-04
+
+- Run [47117959405](https://github.com/kd40000-dot/Noesis/actions/runs/47117959405), source commit 97d8c0f5b4ffacadaeaf2daa54d7ba44dbe8f7b1: SDK setup and production debug APK compilation succeeded (7m 36s); unit tests failed (2722 total, 1 failed, 83 skipped, 2638 passed). Conflict scan passed; independent emulator, unit and code-quality workflows cancelled.
+- Failure: IntentHandlerTest.syncIntentReturnsSync expected SYNC but got DEFAULT_START_APP_IF_NEW. The old test uses the upstream com.ichi2.anki.DO_SYNC action, which the identity commit intentionally replaced with the package-specific action. Update the test for the new contract and verify obsolete/other-variant actions do not initiate sync; do not restore the shared action merely to pass the test.
+- APK artifact 15727840980 and test report artifact 15731243320 exist until 2026-12-17. Debug-only, not a validated release. No application fix made during this check.
+
 ## Next milestone
 
 Validate the Noesis identity commit in CI, address regressions, add explicit checks for production and development release identities and install isolation. Securely provision the two permanent signing identities and verify APK upgrade compatibility before implementing approved functional features. Full integration and quality checks, secure key provisioning, and technical storage design remain open. No custom answer/API features have been implemented yet.
