@@ -16,8 +16,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Verify ${{ matrix.channel }}
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test manifest verifier without Android build
+        run: python3 -m unittest discover -s tools -p test_verify_noesis_apk.py -v
+      - name: Determine validation scope
+        id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          full=true
+          if [[ "$EVENT" == push && "$BEFORE" =~ ^[0-9a-f]{40}$ && "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            if git fetch --no-tags --depth=1 origin "$BEFORE" && git diff --name-only -z "$BEFORE" HEAD > "$RUNNER_TEMP/noesis-changes"; then
+              full=false
+              while IFS= read -r -d '' path; do
+                case "$path" in
+                  HANDOFF.md|tools/verify_noesis_apk.py|tools/test_verify_noesis_apk.py|.github/workflows/noesis_baseline.yml) ;;
+                  *) full=true ;;
+                esac
+              done < "$RUNNER_TEMP/noesis-changes"
+            fi
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "Full application debug and test matrix required: $full"
+
+  debug:
+    name: Debug and unit tests (${{ matrix.channel }})
+    needs: preflight
+    if: needs.preflight.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -56,23 +91,20 @@ jobs:
           fi
           test -f "$sdk_root/platforms/android-36/android.jar"
 
-      - name: Build debug APKs
-        run: ./gradlew :AnkiDroid:assembleFullDebug -PnoesisChannel="$NOESIS_CHANNEL" --stacktrace
+      - name: Restore Gradle caches
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Verify debug APK identity and manifest
-        run: |
-          python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" debug AnkiDroid/build/outputs/apk/full/debug/*.apk
+      - name: Build debug APKs and run unit tests
+        run: ./gradlew :AnkiDroid:assembleFullDebug :AnkiDroid:testFullDebugUnitTest -PnoesisChannel="$NOESIS_CHANNEL" --stacktrace
 
       - name: Upload debug APKs (test only)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: noesis-${{ matrix.channel }}-debug-apks
           path: AnkiDroid/build/outputs/apk/full/debug/*.apk
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
-
-      - name: Run application unit tests
-        run: ./gradlew :AnkiDroid:testFullDebugUnitTest -PnoesisChannel="$NOESIS_CHANNEL" --stacktrace
 
       - name: Upload unit test reports
         if: always()
@@ -85,9 +117,84 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Verify debug APK identity and manifest
+        run: python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" debug AnkiDroid/build/outputs/apk/full/debug/*.apk
+
+  release:
+    name: Compile unsigned release (${{ matrix.channel }})
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [production, development]
+    env:
+      NOESIS_CHANNEL: ${{ matrix.channel }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up upstream JDK
+        uses: actions/setup-java@v5
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          distribution: jetbrains
+          java-version: '21'
+
+      - name: Configure preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+          echo "$(dirname "$sdkmanager")" >> "$GITHUB_PATH"
+          "$sdkmanager" --sdk_root="$sdk_root" --version
+          if [[ ! -f "$sdk_root/platforms/android-36/android.jar" ]]; then
+            "$sdkmanager" --sdk_root="$sdk_root" 'platforms;android-36'
+          fi
+          test -f "$sdk_root/platforms/android-36/android.jar"
+
+      - name: Restore Gradle caches
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Compile unsigned release variant
         run: ./gradlew :AnkiDroid:assembleFullRelease -PnoesisChannel="$NOESIS_CHANNEL" -PabiFilter=arm64-v8a --stacktrace
 
+      - name: Upload unsigned release APK for verification only
+        uses: actions/upload-artifact@v4
+        with:
+          name: noesis-${{ matrix.channel }}-unsigned-release
+          path: AnkiDroid/build/outputs/apk/full/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  verify-release:
+    name: Verify unsigned release (${{ matrix.channel }})
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [production, development]
+    env:
+      NOESIS_CHANNEL: ${{ matrix.channel }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: noesis-${{ matrix.channel }}-unsigned-release
+          path: unsigned-release
       - name: Verify unsigned release identity and manifest
         run: |
-          python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" release AnkiDroid/build/outputs/apk/full/release/*.apk
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" release unsigned-release/*.apk
