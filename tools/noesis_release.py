@@ -54,6 +54,13 @@ def publish(channel, directory):
     pages = json.loads(subprocess.check_output(
         ["gh", "api", "--paginate", "--slurp", f"repos/{repo}/releases?per_page=100"], text=True))
     check_history(candidate, [release for page in pages for release in page])
+    # gh release create --target is ignored if the tag already exists.
+    # Refuse even a tag without a corresponding release, so source cannot be mislabelled.
+    tag_status = subprocess.run(
+        ["git", "ls-remote", "--exit-code", "origin", f"refs/tags/{candidate['tag']}"],
+        capture_output=True, text=True)
+    if tag_status.returncode != 2:
+        raise ValueError("Release tag exists or tag availability could not be verified")
     apk = directory / f"noesis-{channel}.apk"
     if not apk.is_file():
         raise ValueError("Missing verified signed APK")
