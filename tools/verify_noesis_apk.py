@@ -63,8 +63,16 @@ def main():
         }
         require({package + ".flashcards", package + ".apkgfileprovider"} <= authorities,
                 f"{apk}: missing package-specific provider authorities")
-        require(all(a.startswith(package + ".") for a in authorities if a),
-                f"{apk}: unexpected provider authorities {authorities}")
+        # LeakCanary's debug-only provider prefixes, rather than suffixes, the app ID.
+        allowed_debug_authorities = (
+            {"com.squareup.leakcanary.fileprovider." + package}
+            if args.build_type == "debug" else set()
+        )
+        unexpected = {
+            a for a in authorities
+            if a and not a.startswith(package + ".") and a not in allowed_debug_authorities
+        }
+        require(not unexpected, f"{apk}: unexpected provider authorities {unexpected}")
         declared = {p.get(ANDROID + "name") for p in root.findall("permission")}
         requested = {p.get(ANDROID + "name") for p in root.findall("uses-permission")}
         require(permission in declared and permission in requested, f"{apk}: missing database permission")
