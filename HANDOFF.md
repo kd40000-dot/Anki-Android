@@ -166,6 +166,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Fix commit `722c076ef8911b1ecc46ce52b6ae13b4e673ec00` allows only that exact authority in debug builds; all other authority checks unchanged. Fresh matrix [47309086451](https://github.com/kd40000-dot/Noesis/actions/runs/47309086451) in progress.
 - Repository default remains legacy main. Connector exposes no workflow_dispatch or default-branch update operation. Owner must switch default to rebuild/main (preserve legacy main), or establish trusted dispatch on default branch, then manually run Noesis signed candidate for development on rebuild/main after CI passes. Do not use any key for unvalidated code. No signed APK produced yet.
 
+## Default branch switched; debug permission isolation fix — 2026-12-04
+
+- Owner switched default branch to rebuild/main; GitHub repository metadata independently confirms it. Signed candidate workflow 440751314 is active. Legacy main is not deleted. Connector has no manual dispatch operation.
+- CI run 47309086451 compiled both debug channels but failed the next manifest check: both requested the old com.ichi2.anki.debug.permission.READ_WRITE_DATABASE alongside the intended package-specific permission. The old request came from api/src/debug/AndroidManifest.xml. Commit 9495bbb519955382b2d9a9c01b0d0dfcbf45107d removes the redundant upstream permission; main API manifest already requests the correct variant permission. Existing strict manifest checks unchanged. Both channels must pass CI before signing; no signed APK produced.
+- Once CI is green, owner can manually dispatch Noesis signed candidate from Actions, branch rebuild/main, channel development. Development credentials are owner-confirmed configured but not verified by signing yet.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
