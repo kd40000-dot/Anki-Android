@@ -1,6 +1,4 @@
-name: Noesis upstream baseline
-
-# Baseline validation trigger after repository Actions were enabled (2026-12-03).
+name: Noesis CI
 
 on:
   push:
@@ -14,13 +12,20 @@ permissions:
   contents: read
 
 concurrency:
-  group: noesis-baseline-${{ github.ref }}
+  group: noesis-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  baseline:
+  verify:
+    name: Verify ${{ matrix.channel }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [production, development]
+    env:
+      NOESIS_CHANNEL: ${{ matrix.channel }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,27 +54,38 @@ jobs:
           fi
           test -f "$sdk_root/platforms/android-36/android.jar"
 
-      - name: Build unmodified upstream debug APK
-        run: ./gradlew :AnkiDroid:assembleFullDebug --stacktrace
+      - name: Build debug APKs
+        run: ./gradlew :AnkiDroid:assembleFullDebug -PnoesisChannel="$NOESIS_CHANNEL" --stacktrace
 
-      - name: Upload baseline APK (test only)
+      - name: Verify debug APK identity and manifest
+        run: |
+          python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" debug AnkiDroid/build/outputs/apk/full/debug/*.apk
+
+      - name: Upload debug APKs (test only)
         uses: actions/upload-artifact@v4
         with:
-          name: upstream-baseline-debug-apks
+          name: noesis-${{ matrix.channel }}-debug-apks
           path: AnkiDroid/build/outputs/apk/full/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
-      - name: Run upstream application unit tests
-        run: ./gradlew :AnkiDroid:testFullDebugUnitTest --stacktrace
+      - name: Run application unit tests
+        run: ./gradlew :AnkiDroid:testFullDebugUnitTest -PnoesisChannel="$NOESIS_CHANNEL" --stacktrace
 
       - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: upstream-baseline-unit-test-reports
+          name: noesis-${{ matrix.channel }}-unit-test-reports
           path: |
             AnkiDroid/build/reports/tests/testFullDebugUnitTest/
             AnkiDroid/build/test-results/testFullDebugUnitTest/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Compile unsigned release variant
+        run: ./gradlew :AnkiDroid:assembleFullRelease -PnoesisChannel="$NOESIS_CHANNEL" -PabiFilter=arm64-v8a --stacktrace
+
+      - name: Verify unsigned release identity and manifest
+        run: |
+          python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" release AnkiDroid/build/outputs/apk/full/release/*.apk
