@@ -235,6 +235,12 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Commit 27adbaa0f6bcb5024405a5c5843011573950b502 adds three Robolectric UI tests for global switch persistence, sticky override and reset, reset all, and stable reset row keys. Full CI on this commit pending. The previous UI-only run may be superseded by this run due to cancellation policy.
 - Next: verify UI compilation/regression tests, then implement deterministic normalization engine with tests (Unicode, whitespace, complete comparisons, empty normalized inputs), wire native typed-answer comparison only under opt-in, then bump version and deliver signed candidate to test UI, grading and controlled upgrade. Do not promise sync/backup/export compatibility yet. Actual UI/device navigation and localization pending; per-deck section lives in toolbar overflow rather than upstream web editor itself. No new signed candidate or version bump in this stage.
 
+## Native normalization UI validation and resource conventions — 2026-12-04
+
+- Run [47401261608](https://github.com/kd40000-dot/Noesis/actions/runs/47401261608) compiled both debug variants. Each unit suite ran 2,736 tests: 2,652 passed, 83 skipped and one failed (PreferencesAnalyticsTest, missing explicit classification for the 14 new preference keys). Both release builds failed strict lint with 14 PreferencesTitleMaxLengthAttr errors; no Kotlin compile errors reported.
+- Fix: add maxLength="41" to all 14 normalization title strings and explicitly classify the 14 new keys in PreferencesAnalyticsTest.excludedPrefs. No new keys added to runtime analytics allowlist; the existing upstream screen/tap analytics behavior is not changed by this patch. No normalization logic or scheduler changes.
+- Re-run CI to verify lint, all application tests and release manifests. Do not sign a new candidate until normalization functionality and the corrected UI are validated.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.

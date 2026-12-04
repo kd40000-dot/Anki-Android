@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="noesis_normalization_title">Answer normalization</string>
+    <string name="noesis_normalization_title" maxLength="41">Answer normalization</string>
     <string name="noesis_normalization_screen_key" translatable="false">noesis_normalization_screen</string>
     <string name="noesis_normalization_preview">These settings are saved, but answer comparison is unchanged until the normalization engine is implemented.</string>
     <string name="noesis_normalization_global_scope">Global defaults for this collection</string>
@@ -12,30 +12,30 @@
     <string name="noesis_normalization_reset_summary">Restore inheritance from global settings</string>
     <string name="noesis_normalization_loading">Loading settings…</string>
     <string name="noesis_normalization_error">Could not load or save settings. Reopen this page to retry.</string>
-    <string name="noesis_norm_enabled">Enable custom normalization</string>
+    <string name="noesis_norm_enabled" maxLength="41">Enable custom normalization</string>
     <string name="noesis_norm_enabled_key" translatable="false">noesis_norm_enabled</string>
-    <string name="noesis_norm_canonical_unicode">Canonical Unicode equivalence</string>
+    <string name="noesis_norm_canonical_unicode" maxLength="41">Canonical Unicode equivalence</string>
     <string name="noesis_norm_canonical_unicode_key" translatable="false">noesis_norm_canonical_unicode</string>
-    <string name="noesis_norm_compatibility_unicode">Compatibility Unicode equivalence</string>
+    <string name="noesis_norm_compatibility_unicode" maxLength="41">Compatibility Unicode equivalence</string>
     <string name="noesis_norm_compatibility_unicode_key" translatable="false">noesis_norm_compatibility_unicode</string>
-    <string name="noesis_norm_ignore_case">Ignore case</string>
+    <string name="noesis_norm_ignore_case" maxLength="41">Ignore case</string>
     <string name="noesis_norm_ignore_case_key" translatable="false">noesis_norm_ignore_case</string>
-    <string name="noesis_norm_trim_whitespace">Trim surrounding whitespace</string>
+    <string name="noesis_norm_trim_whitespace" maxLength="41">Trim surrounding whitespace</string>
     <string name="noesis_norm_trim_whitespace_key" translatable="false">noesis_norm_trim_whitespace</string>
-    <string name="noesis_norm_collapse_whitespace">Collapse internal whitespace</string>
+    <string name="noesis_norm_collapse_whitespace" maxLength="41">Collapse internal whitespace</string>
     <string name="noesis_norm_collapse_whitespace_key" translatable="false">noesis_norm_collapse_whitespace</string>
-    <string name="noesis_norm_ignore_whitespace">Ignore all whitespace</string>
+    <string name="noesis_norm_ignore_whitespace" maxLength="41">Ignore all whitespace</string>
     <string name="noesis_norm_ignore_whitespace_key" translatable="false">noesis_norm_ignore_whitespace</string>
-    <string name="noesis_norm_ignore_diacritics">Ignore diacritics</string>
+    <string name="noesis_norm_ignore_diacritics" maxLength="41">Ignore diacritics</string>
     <string name="noesis_norm_ignore_diacritics_key" translatable="false">noesis_norm_ignore_diacritics</string>
-    <string name="noesis_norm_ignore_punctuation">Ignore punctuation</string>
+    <string name="noesis_norm_ignore_punctuation" maxLength="41">Ignore punctuation</string>
     <string name="noesis_norm_ignore_punctuation_key" translatable="false">noesis_norm_ignore_punctuation</string>
-    <string name="noesis_norm_normalize_quotes">Normalize quotation marks</string>
+    <string name="noesis_norm_normalize_quotes" maxLength="41">Normalize quotation marks</string>
     <string name="noesis_norm_normalize_quotes_key" translatable="false">noesis_norm_normalize_quotes</string>
-    <string name="noesis_norm_normalize_dashes">Normalize dashes</string>
+    <string name="noesis_norm_normalize_dashes" maxLength="41">Normalize dashes</string>
     <string name="noesis_norm_normalize_dashes_key" translatable="false">noesis_norm_normalize_dashes</string>
-    <string name="noesis_norm_hyphens_as_spaces">Treat hyphens as spaces</string>
+    <string name="noesis_norm_hyphens_as_spaces" maxLength="41">Treat hyphens as spaces</string>
     <string name="noesis_norm_hyphens_as_spaces_key" translatable="false">noesis_norm_hyphens_as_spaces</string>
-    <string name="noesis_norm_ignore_word_order">Ignore word order</string>
+    <string name="noesis_norm_ignore_word_order" maxLength="41">Ignore word order</string>
     <string name="noesis_norm_ignore_word_order_key" translatable="false">noesis_norm_ignore_word_order</string>
 </resources>

@@ -90,6 +90,21 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.ignore_display_cutout_key, // ignoreDisplayCutout
             R.string.reviewer_toolbar_position_key, // reviewerToolbarPosition
             R.string.answer_button_size_pref_key, // answerBtnSize
+            // Noesis collection-scoped normalization settings: do not report their values.
+            R.string.noesis_normalization_screen_key,
+            R.string.noesis_norm_enabled_key,
+            R.string.noesis_norm_canonical_unicode_key,
+            R.string.noesis_norm_compatibility_unicode_key,
+            R.string.noesis_norm_ignore_case_key,
+            R.string.noesis_norm_trim_whitespace_key,
+            R.string.noesis_norm_collapse_whitespace_key,
+            R.string.noesis_norm_ignore_whitespace_key,
+            R.string.noesis_norm_ignore_diacritics_key,
+            R.string.noesis_norm_ignore_punctuation_key,
+            R.string.noesis_norm_normalize_quotes_key,
+            R.string.noesis_norm_normalize_dashes_key,
+            R.string.noesis_norm_hyphens_as_spaces_key,
+            R.string.noesis_norm_ignore_word_order_key,
             // Security-sensitive settings (GHSL-2026-084)
             R.string.pref_allow_dangerous_js_api, // allow_dangerous_js_api
             // Security-sensitive settings (GHSL-2026-085)
