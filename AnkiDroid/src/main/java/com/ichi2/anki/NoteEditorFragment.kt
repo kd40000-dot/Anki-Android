@@ -1539,8 +1539,7 @@ class NoteEditorFragment :
         return false
     }
 
-    private fun managedAnswerFieldIndex(): Int? =
-        editorNote?.notetype?.let(AlternativeAnswerStorage::managedFieldIndex)
+    private fun managedAnswerFieldIndex(): Int? = editorNote?.notetype?.let(AlternativeAnswerStorage::managedFieldIndex)
 
     private fun managedAnswerPayload(): String =
         managedAnswerFieldIndex()?.let { index -> editFields?.getOrNull(index)?.text?.toString() }.orEmpty()
