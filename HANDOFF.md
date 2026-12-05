@@ -307,6 +307,11 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 
 - CI run 47490754144 failed all four application compilation jobs at NormalizedAnswerDiff.kt:23:99, unresolved reference value. Inside buildString the unqualified forEach selected the StringBuilder CharSequence receiver instead of the projected code-point list. Explicitly iterate this@plainText to fix receiver shadowing. No changes to comparison semantics, version or signing. Signing/publication correctly skipped. Alpha.3 remains latest published release. Replacement CI pending.
 
+## Alpha.4 automated delivery validated — 2026-12-05
+
+- Run [47491286279](https://github.com/kd40000-dot/Noesis/actions/runs/47491286279), source cdc819e432fbd68070fcb597ae94f19f756a2419, passed all ten Noesis CI jobs: preflight, both release builds, both debug/unit test matrices, both manifest verification jobs, release-history gate, permanent development signing and verified publication. Confirmed non-draft [alpha.4 release](https://github.com/kd40000-dot/Noesis/releases/tag/noesis-development-v0.1.0-alpha.4) with all three uploaded assets. Direct APK link delivered to owner.
+- On-device character-level coloring validation pending. Missing-character placeholder dashes in projected diffs remain unimplemented; rare unsupported projections retain fallback diagnostics. No code change in this check. Next after owner validation: multiple accepted answers design/implementation.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
