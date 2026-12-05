@@ -7,8 +7,8 @@ import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.cardviewer.TypeAnswerModifiers
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.libanki.Card
-import com.ichi2.anki.libanki.Field
 import com.ichi2.anki.libanki.DeckId
+import com.ichi2.anki.libanki.Field
 import com.ichi2.anki.noesis.answerNormalizer
 import com.ichi2.anki.noesis.compareTypedAnswer
 import com.ichi2.anki.servicelayer.LanguageHintService
@@ -52,7 +52,7 @@ class TypeAnswer private constructor(
     suspend fun answerFilter(typedAnswer: String = ""): String {
         val answerComparison =
             withCol {
-                compareTypedAnswer(expectedAnswer, typedAnswer, combining, answerNormalizer(deckId), ::compareAnswer)
+                compareTypedAnswer(expectedAnswer, typedAnswer, combining, answerNormalizer(deckId), this::compareAnswer)
             }
 
         @Language("HTML")

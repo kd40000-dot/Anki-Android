@@ -4,6 +4,8 @@ package com.ichi2.anki.previewer
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.libanki.Card
+import com.ichi2.anki.noesis.AnswerNormalizationRule
+import com.ichi2.anki.noesis.answerNormalizationSettings
 import com.ichi2.testutils.JvmTest
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.containsString
@@ -13,6 +15,8 @@ import org.junit.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.runner.RunWith
 import kotlin.test.assertNotNull
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class TypeAnswerTest : JvmTest() {
@@ -63,6 +67,26 @@ class TypeAnswerTest : JvmTest() {
             val card = addBasicWithTypingNote("front", "back").firstCard()
             val typeAnswer = requireNotNull(TypeAnswer.getInstance(card, "[[type:nosuggest:nc:Back]]"))
             assertThat(typeAnswer.noSuggest, equalTo(true))
+        }
+
+    @Test
+    fun `new reviewer honors global and deck opt in`() =
+        runTest {
+            val card = addBasicWithTypingNote("dangerous", "nguy hiểm.").firstCard()
+            val settings = col.answerNormalizationSettings()
+            settings.setGlobal(AnswerNormalizationRule.ENABLED, true)
+            settings.setGlobal(AnswerNormalizationRule.IGNORE_CASE, true)
+            settings.setGlobal(AnswerNormalizationRule.IGNORE_PUNCTUATION, true)
+            val typed = TypeAnswer.createInstance(card)
+            val correct = typed.answerFilter("Nguy hiểm-")
+            assertTrue("class=typeGood" in correct)
+            assertFalse("class=typeBad" in correct)
+            assertFalse("class=typeMissed" in correct)
+            val missing = typed.answerFilter("Nguy hiể-")
+            assertTrue("class=typeBad" in missing || "class=typeMissed" in missing)
+            settings.setDeckOverride(AnswerNormalizationRule.ENABLED, card.currentDeckId(), false)
+            val disabled = typed.answerFilter("Nguy hiểm-")
+            assertTrue("class=typeBad" in disabled || "class=typeMissed" in disabled)
         }
 
     companion object {
