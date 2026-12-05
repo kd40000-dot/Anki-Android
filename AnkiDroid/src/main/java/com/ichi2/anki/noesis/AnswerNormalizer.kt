@@ -10,7 +10,10 @@ import com.ichi2.anki.noesis.AnswerNormalizationRule as Rule
 internal class AnswerNormalizer(
     private val rules: Set<Rule>,
 ) {
-    fun normalize(text: String, combining: Boolean = true): String {
+    fun normalize(
+        text: String,
+        combining: Boolean = true,
+    ): String {
         var result = text
         // Explicit compatibility equivalence takes precedence over canonical equivalence.
         if (Rule.COMPATIBILITY_UNICODE in rules || !combining) {
@@ -23,21 +26,24 @@ internal class AnswerNormalizer(
         }
         // Preserve the template's existing nc: modifier when custom normalization is enabled.
         if (Rule.IGNORE_DIACRITICS in rules || !combining) {
-            result = Normalizer.normalize(result, if (combining) Normalizer.Form.NFD else Normalizer.Form.NFKD)
-                .mapCodePoints { cp -> if (isMark(cp)) null else cp }
+            result =
+                Normalizer
+                    .normalize(result, if (combining) Normalizer.Form.NFD else Normalizer.Form.NFKD)
+                    .mapCodePoints { cp -> if (isMark(cp)) null else cp }
             if (Rule.IGNORE_DIACRITICS in rules) {
                 // Vietnamese barred d is not decomposed by Unicode normalization.
                 result = result.replace('đ', 'd').replace('Đ', 'D')
             }
         }
         if (Rule.NORMALIZE_QUOTES in rules) {
-            result = result.mapCodePoints { cp ->
-                when (cp) {
-                    0x2018, 0x2019, 0x201A, 0x201B, 0xFF07 -> 0x27
-                    0x201C, 0x201D, 0x201E, 0x201F, 0x00AB, 0x00BB, 0xFF02 -> 0x22
-                    else -> cp
+            result =
+                result.mapCodePoints { cp ->
+                    when (cp) {
+                        0x2018, 0x2019, 0x201A, 0x201B, 0xFF07 -> 0x27
+                        0x201C, 0x201D, 0x201E, 0x201F, 0x00AB, 0x00BB, 0xFF02 -> 0x22
+                        else -> cp
+                    }
                 }
-            }
         }
         if (Rule.NORMALIZE_DASHES in rules) {
             result = result.mapCodePoints { cp -> if (Character.getType(cp) == Character.DASH_PUNCTUATION.toInt()) 0x2D else cp }
@@ -51,7 +57,12 @@ internal class AnswerNormalizer(
 
         // Sorting uses whole tokens, preserving multiplicity. Sort before removing whitespace.
         if (Rule.IGNORE_WORD_ORDER in rules) {
-            result = WHITESPACE.split(result).filter(String::isNotEmpty).sorted().joinToString(" ")
+            result =
+                WHITESPACE
+                    .split(result)
+                    .filter(String::isNotEmpty)
+                    .sorted()
+                    .joinToString(" ")
         }
         if (Rule.IGNORE_WHITESPACE in rules) {
             result = WHITESPACE.replace(result, "")
@@ -60,9 +71,10 @@ internal class AnswerNormalizer(
                 result = EDGE_WHITESPACE.replace(result, "")
             }
             if (Rule.COLLAPSE_WHITESPACE in rules) {
-                result = WHITESPACE.replace(result) { match ->
-                    if (match.range.first > 0 && match.range.last < result.lastIndex) " " else match.value
-                }
+                result =
+                    WHITESPACE.replace(result) { match ->
+                        if (match.range.first > 0 && match.range.last < result.lastIndex) " " else match.value
+                    }
             }
         }
         // Case conversion may have introduced combining characters.
@@ -74,7 +86,15 @@ internal class AnswerNormalizer(
         return result
     }
 
-    fun compare(expected: String, provided: String, combining: Boolean = true): NormalizedAnswerComparison {
+    fun compare(
+
+        expected: String,
+
+        provided: String,
+
+        combining: Boolean = true,
+
+    ): NormalizedAnswerComparison {
         val normalizedExpected = normalize(expected, combining)
         val normalizedProvided = normalize(provided, combining)
         return NormalizedAnswerComparison(

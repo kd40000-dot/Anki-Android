@@ -101,7 +101,8 @@ class AnswerNormalizationSettingsFragment : SettingsFragment() {
                         update { answerNormalizationSettings().resetAllDeckOverrides(requireNotNull(deckId)) }
                         true
                     }
-                }.also { preferenceScreen.addPreference(it) }
+                }
+                    .also { preferenceScreen.addPreference(it) }
         }
     }
 
@@ -151,7 +152,11 @@ class AnswerNormalizationSettingsFragment : SettingsFragment() {
                         isChecked = value.value
                         if (id != null) {
                             setSummary(
-                                if (value.isOverridden) R.string.noesis_normalization_overridden else R.string.noesis_normalization_inherited,
+                                if (value.isOverridden) {
+                                    R.string.noesis_normalization_overridden
+                                } else {
+                                    R.string.noesis_normalization_inherited
+                                },
                             )
                         }
                         isEnabled = true

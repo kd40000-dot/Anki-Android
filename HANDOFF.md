@@ -273,6 +273,10 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Added eight pure test methods and six adapter regression tests (including native HTML/media, escaping, blank, missing suffix, canonical toggle, Vietnamese example). Independently compiled a standalone copy of the pure algorithm with a stub enum and ran 25 assertions successfully in local Kotlin/JVM; not an Android/Gradle build. Added two entry-point regression tests for actual legacy and new TypeAnswer classes, including per-deck master override and incomplete answer. Android CI pending; do not claim device behavior yet. Existing WebView callback JSON escaping is a separate upstream issue to evaluate; native EditText path is primary. Other sync/export/backup tests still pending.
 - Next: check full CI, fix any failures, manually dispatch signed development alpha.3 with publishing enabled, verify update retains existing collection/settings and test the Vietnamese example with master ON. Continue multi-answer storage/editor design only after this works. Retry/API/scheduler integration still deferred.
 
+## Alpha.3 CI follow-up — 2026-12-05
+
+- Run 47474052530 passed both release builds/manifests and development debug/unit suite; production unit suite failed only ProfileManagerTest initialization fetching Robolectric Maven dependency. Upstream code quality failed ktlint formatting; emulator jobs failed attempting to install unsigned play release APK. Corrected reported main-source formatting and enabled debug signing only for explicit upstream testReleaseBuild instrumentation mode, keeping ordinary release unsigned and permanent candidate signing unchanged. New CI pending; no signed alpha.3 delivery yet.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.

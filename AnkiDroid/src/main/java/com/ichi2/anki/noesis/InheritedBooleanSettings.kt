@@ -41,7 +41,13 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
 
     fun global(setting: S): Boolean = globalValues().booleanOrNull(setting) ?: setting.defaultValue
 
-    fun setGlobal(setting: S, value: Boolean) {
+    fun setGlobal(
+
+        setting: S,
+
+        value: Boolean,
+
+    ) {
         val values = globalValues()
         if (values.booleanOrNull(setting) == value) return
         values.put(setting.key, value)
@@ -59,22 +65,44 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
         }
     }
 
-    fun forDeck(setting: S, deckId: DeckId): EffectiveBooleanSetting {
+    fun forDeck(
+
+        setting: S,
+
+        deckId: DeckId,
+
+    ): EffectiveBooleanSetting {
         val deck = col.decks.getLegacy(deckId)
         val override = deck?.takeIf { it.isNormal }?.let { deckValues(it).booleanOrNull(setting) }
         return EffectiveBooleanSetting(override ?: global(setting), override != null)
     }
 
-    fun snapshot(settings: Iterable<S>, deckId: DeckId): Map<S, EffectiveBooleanSetting> {
+    fun snapshot(
+
+        settings: Iterable<S>,
+
+        deckId: DeckId,
+
+    ): Map<S, EffectiveBooleanSetting> {
         val globals = globalValues()
-        val overrides = col.decks.getLegacy(deckId)?.takeIf { it.isNormal }?.let(::deckValues)
+        val overrides =
+            col.decks
+                .getLegacy(deckId)
+                ?.takeIf { it.isNormal }
+                ?.let(::deckValues)
         return settings.associateWith { setting ->
             val override = overrides?.booleanOrNull(setting)
             EffectiveBooleanSetting(override ?: globals.booleanOrNull(setting) ?: setting.defaultValue, override != null)
         }
     }
 
-    fun forCard(setting: S, card: Card): EffectiveBooleanSetting = forDeck(setting, card.currentDeckId())
+    fun forCard(
+
+        setting: S,
+
+        card: Card,
+
+    ): EffectiveBooleanSetting = forDeck(setting, card.currentDeckId())
 
     private fun requireNormalDeck(deckId: DeckId): Deck {
         val deck = requireNotNull(col.decks.getLegacy(deckId)) { "Deck does not exist: $deckId" }
@@ -82,7 +110,15 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
         return deck
     }
 
-    fun setDeckOverride(setting: S, deckId: DeckId, value: Boolean) {
+    fun setDeckOverride(
+
+        setting: S,
+
+        deckId: DeckId,
+
+        value: Boolean,
+
+    ) {
         val deck = requireNormalDeck(deckId)
         val values = deckValues(deck)
         if (values.booleanOrNull(setting) == value) return
@@ -91,7 +127,13 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
         col.decks.updateDict(deck)
     }
 
-    fun resetDeckOverride(setting: S, deckId: DeckId) {
+    fun resetDeckOverride(
+
+        setting: S,
+
+        deckId: DeckId,
+
+    ) {
         val deck = requireNormalDeck(deckId)
         val values = deckValues(deck)
         if (!values.has(setting.key)) return
