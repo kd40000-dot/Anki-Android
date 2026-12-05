@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="noesis_answers_for_field">Accepted answers: %1$s</string>
+    <string name="noesis_answers_enabled">Accept alternative answers</string>
+    <string name="noesis_answers_explanation">The original answer stays unchanged. Disabling alternatives keeps them for later.</string>
+    <string name="noesis_answers_add">Add alternative</string>
+    <string name="noesis_answers_alternative">Alternative answer</string>
+    <string name="noesis_answers_remove">Remove alternative</string>
+    <string name="noesis_answers_apply">Apply</string>
+    <string name="noesis_answers_blank_error">Fill in or remove every blank alternative.</string>
+    <string name="noesis_answers_empty_error">Add at least one alternative or turn off alternative answers.</string>
+</resources>
