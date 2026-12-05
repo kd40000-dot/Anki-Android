@@ -260,6 +260,11 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Follow-up 3957b22e6abbf4db8b1ea705363f623f3326b8cc rejects pre-existing Git tags even when no corresponding release exists; publishing path itself remains untested. No application changes in follow-up.
 - Owner can now dispatch a new Noesis signed candidate workflow on rebuild/main, development, publish enabled. Connector has no workflow dispatch operation. Verify release upload and update on device with retained collection before declaring distribution milestone complete. No production key yet; no new signed release generated during this status check.
 
+## Alpha.2 on-device installation confirmed — 2026-12-05
+
+- Owner reports the new app installed and runs. Asked what differs from base AnkiDroid. Provided device validation checklist for global Settings > Answer normalization, normal deck Deck options toolbar overflow > Answer normalization, inheritance, sticky overrides, individual/group reset, persistence and existing collection retention. Normalization engine still not implemented; reviewing should retain upstream behavior.
+- Installation/launch confirmed by owner; specific settings UI and retained collection data not yet confirmed.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
