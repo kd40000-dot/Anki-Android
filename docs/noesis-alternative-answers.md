@@ -19,3 +19,5 @@ Write stages only the native Note field; caller saves through normal add/updateN
 ## Verification
 
 Native backend tests exercise explicit provisioning, literal Unicode/punctuation/newline round trip, note/field isolation, disable/delete, malformed-data protection, collision and native undo/redo. Pending: package export/import, full collection backup/restore, sync, field identity behavior across notetype edits and package merges, editor save and duplicate/pin behavior.
+
+Added executable native disk-collection portability tests for modern/legacy APKG without scheduling, close/reopen, native collection backup restore and field rename. Results pending CI. This is not a live AnkiWeb synchronization test; merge behavior and recovery for orphaned typed fields remain separate work.
