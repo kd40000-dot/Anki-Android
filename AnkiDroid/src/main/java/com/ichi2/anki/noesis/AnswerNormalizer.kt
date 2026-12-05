@@ -87,13 +87,9 @@ internal class AnswerNormalizer(
     }
 
     fun compare(
-
         expected: String,
-
         provided: String,
-
         combining: Boolean = true,
-
     ): NormalizedAnswerComparison {
         val normalizedExpected = normalize(expected, combining)
         val normalizedProvided = normalize(provided, combining)

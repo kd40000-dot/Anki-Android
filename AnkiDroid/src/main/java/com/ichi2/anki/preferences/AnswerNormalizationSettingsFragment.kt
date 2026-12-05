@@ -89,7 +89,7 @@ class AnswerNormalizationSettingsFragment : SettingsFragment() {
             }
 
         if (deckId != null) {
-            resetAll =
+            val reset =
                 Preference(context).apply {
                     key = "noesis_normalization_reset_all"
                     order = -2
@@ -102,7 +102,8 @@ class AnswerNormalizationSettingsFragment : SettingsFragment() {
                         true
                     }
                 }
-                    .also { preferenceScreen.addPreference(it) }
+            resetAll = reset
+            preferenceScreen.addPreference(reset)
         }
     }
 

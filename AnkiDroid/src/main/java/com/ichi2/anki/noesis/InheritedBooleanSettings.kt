@@ -42,11 +42,8 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
     fun global(setting: S): Boolean = globalValues().booleanOrNull(setting) ?: setting.defaultValue
 
     fun setGlobal(
-
         setting: S,
-
         value: Boolean,
-
     ) {
         val values = globalValues()
         if (values.booleanOrNull(setting) == value) return
@@ -66,11 +63,8 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
     }
 
     fun forDeck(
-
         setting: S,
-
         deckId: DeckId,
-
     ): EffectiveBooleanSetting {
         val deck = col.decks.getLegacy(deckId)
         val override = deck?.takeIf { it.isNormal }?.let { deckValues(it).booleanOrNull(setting) }
@@ -78,11 +72,8 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
     }
 
     fun snapshot(
-
         settings: Iterable<S>,
-
         deckId: DeckId,
-
     ): Map<S, EffectiveBooleanSetting> {
         val globals = globalValues()
         val overrides =
@@ -97,11 +88,8 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
     }
 
     fun forCard(
-
         setting: S,
-
         card: Card,
-
     ): EffectiveBooleanSetting = forDeck(setting, card.currentDeckId())
 
     private fun requireNormalDeck(deckId: DeckId): Deck {
@@ -111,13 +99,9 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
     }
 
     fun setDeckOverride(
-
         setting: S,
-
         deckId: DeckId,
-
         value: Boolean,
-
     ) {
         val deck = requireNormalDeck(deckId)
         val values = deckValues(deck)
@@ -128,11 +112,8 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
     }
 
     fun resetDeckOverride(
-
         setting: S,
-
         deckId: DeckId,
-
     ) {
         val deck = requireNormalDeck(deckId)
         val values = deckValues(deck)

@@ -63,11 +63,8 @@ private const val ARROW = "<br><span id=typearrow>&darr;</span><br>"
 private fun good(text: String): String = "<span class=typeGood>${escape(text)}</span>"
 
 private fun incorrectHtml(
-
     provided: String,
-
     expected: String,
-
 ): String =
     "<code id=typeans><span class=typeBad>${escape(provided)}</span>$ARROW" +
         "<span class=typeMissed>${escape(expected)}</span></code>"

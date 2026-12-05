@@ -277,6 +277,10 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 
 - Run 47474052530 passed both release builds/manifests and development debug/unit suite; production unit suite failed only ProfileManagerTest initialization fetching Robolectric Maven dependency. Upstream code quality failed ktlint formatting; emulator jobs failed attempting to install unsigned play release APK. Corrected reported main-source formatting and enabled debug signing only for explicit upstream testReleaseBuild instrumentation mode, keeping ordinary release unsigned and permanent candidate signing unchanged. New CI pending; no signed alpha.3 delivery yet.
 
+## Alpha.3 functional validation complete — 2026-12-05
+
+- Run [47475860529](https://github.com/kd40000-dot/Noesis/actions/runs/47475860529), source 453680dd027e6f8afe90045be7cf01f024c9b792, passed all seven Noesis CI jobs (both release and debug/test matrices and manifest checks). Separate emulator run [47475860532](https://github.com/kd40000-dot/Noesis/actions/runs/47475860532) passed both x86_64 standard and 16 KB page-size jobs, validating instrumentation-only signing. Code quality run 47475860527 passed JS lint but failed Kotlin formatting: extra blank lines in function signatures and resetAll chain placement. Corrected those exact formatting defects; split resetAll chain into equivalent local variable and explicit registration. No evaluator, scheduler, version or release-signing changes in this follow-up. Full CI will rerun automatically; functional evidence from prior source is green. Signed alpha.3 remains owner-dispatched only; no signed APK or release produced in this turn. Device test still needed.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.
