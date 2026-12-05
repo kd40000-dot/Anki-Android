@@ -9,6 +9,9 @@ import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.R
 import com.ichi2.anki.libanki.Card
 import com.ichi2.anki.libanki.Collection
+import com.ichi2.anki.noesis.AnswerNormalizer
+import com.ichi2.anki.noesis.answerNormalizer
+import com.ichi2.anki.noesis.compareTypedAnswer
 import com.ichi2.anki.servicelayer.LanguageHint
 import com.ichi2.anki.servicelayer.LanguageHintService.languageHint
 import org.intellij.lang.annotations.Language
@@ -29,6 +32,8 @@ class TypeAnswer(
     /** The correct answer in the compare to field if answer should be given by learner. `null` if no answer is expected. */
     var correct: String? = null
         private set
+
+    private var normalizer: AnswerNormalizer? = null
 
     var combining: Boolean = true
         private set
@@ -84,6 +89,7 @@ class TypeAnswer(
         combining = true
         noSuggest = false
         correct = null
+        normalizer = null
         val q = card.question(col)
         val m = PATTERN.matcher(q)
         if (!m.find()) {
@@ -123,6 +129,7 @@ class TypeAnswer(
             }
             else -> {
                 warning = null
+                normalizer = col.answerNormalizer(card.currentDeckId())
             }
         }
     }
@@ -207,7 +214,7 @@ class TypeAnswer(
             @Language("HTML") html: String,
         ) = sb.append(html)
 
-        val comparisonText = CollectionManager.compareAnswer(correctAnswer, userAnswer, combining)
+        val comparisonText = compareTypedAnswer(correctAnswer, userAnswer, combining, normalizer, CollectionManager::compareAnswer)
         append(Matcher.quoteReplacement(comparisonText))
         return m.replaceAll(sb.toString())
     }

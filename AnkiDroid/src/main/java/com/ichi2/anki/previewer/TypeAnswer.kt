@@ -8,6 +8,9 @@ import com.ichi2.anki.cardviewer.TypeAnswerModifiers
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.libanki.Card
 import com.ichi2.anki.libanki.Field
+import com.ichi2.anki.libanki.DeckId
+import com.ichi2.anki.noesis.answerNormalizer
+import com.ichi2.anki.noesis.compareTypedAnswer
 import com.ichi2.anki.servicelayer.LanguageHintService
 import com.ichi2.anki.servicelayer.LanguageHintService.languageHint
 import org.intellij.lang.annotations.Language
@@ -34,6 +37,7 @@ class TypeAnswer private constructor(
      */
     val noSuggest: Boolean,
     private val field: Field,
+    private val deckId: DeckId,
     var expectedAnswer: String,
 ) {
     val font = field.font
@@ -46,7 +50,10 @@ class TypeAnswer private constructor(
     }
 
     suspend fun answerFilter(typedAnswer: String = ""): String {
-        val answerComparison = withCol { compareAnswer(expectedAnswer, provided = typedAnswer, combining = combining) }
+        val answerComparison =
+            withCol {
+                compareTypedAnswer(expectedAnswer, typedAnswer, combining, answerNormalizer(deckId), ::compareAnswer)
+            }
 
         @Language("HTML")
         val repl = """<div style="font-family: '$font'; font-size: ${fontSize}px">$answerComparison</div>"""
@@ -80,6 +87,7 @@ class TypeAnswer private constructor(
                 combining = modifiers.combining,
                 noSuggest = modifiers.noSuggest,
                 field = typeAnswerField,
+                deckId = card.currentDeckId(),
                 expectedAnswer = expectedAnswer,
             )
         }

@@ -5,8 +5,7 @@ package com.ichi2.anki.noesis
 import com.ichi2.anki.libanki.Collection
 
 /**
- * Initial rule catalogue. Custom comparison is opt-in; the reviewer does not yet
- * consume these settings. All optional transformations default to off.
+ * Custom comparison is opt-in. All optional transformations default to off.
  */
 enum class AnswerNormalizationRule(
     override val key: String,

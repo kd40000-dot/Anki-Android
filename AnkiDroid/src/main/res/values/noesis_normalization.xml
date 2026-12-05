@@ -2,7 +2,7 @@
 <resources>
     <string name="noesis_normalization_title" maxLength="41">Answer normalization</string>
     <string name="noesis_normalization_screen_key" translatable="false">noesis_normalization_screen</string>
-    <string name="noesis_normalization_preview">These settings are saved, but answer comparison is unchanged until the normalization engine is implemented.</string>
+    <string name="noesis_normalization_preview">Enable custom normalization to apply the selected rules to typed answers. Rating and scheduling are unchanged.</string>
     <string name="noesis_normalization_global_scope">Global defaults for this collection</string>
     <string name="noesis_normalization_deck_scope">Deck: %1$s</string>
     <string name="noesis_normalization_inherited">Inherited from global settings</string>

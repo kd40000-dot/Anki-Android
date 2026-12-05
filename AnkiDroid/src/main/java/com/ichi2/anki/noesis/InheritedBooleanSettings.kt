@@ -65,6 +65,15 @@ class InheritedBooleanSettings<S : BooleanSetting> internal constructor(
         return EffectiveBooleanSetting(override ?: global(setting), override != null)
     }
 
+    fun snapshot(settings: Iterable<S>, deckId: DeckId): Map<S, EffectiveBooleanSetting> {
+        val globals = globalValues()
+        val overrides = col.decks.getLegacy(deckId)?.takeIf { it.isNormal }?.let(::deckValues)
+        return settings.associateWith { setting ->
+            val override = overrides?.booleanOrNull(setting)
+            EffectiveBooleanSetting(override ?: globals.booleanOrNull(setting) ?: setting.defaultValue, override != null)
+        }
+    }
+
     fun forCard(setting: S, card: Card): EffectiveBooleanSetting = forDeck(setting, card.currentDeckId())
 
     private fun requireNormalDeck(deckId: DeckId): Deck {
