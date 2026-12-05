@@ -100,6 +100,16 @@ internal class AnswerNormalizer(
         )
     }
 
+    /** Project only when the tracked transformation reproduces the authoritative normalized string. */
+    fun project(
+        text: String,
+        normalized: String,
+        combining: Boolean,
+    ): ProjectedAnswer? {
+        val localRules = rules - setOf(Rule.TRIM_WHITESPACE, Rule.COLLAPSE_WHITESPACE, Rule.IGNORE_WHITESPACE, Rule.IGNORE_WORD_ORDER)
+        return projectNormalizedAnswer(text, normalized, AnswerNormalizer(localRules), rules, combining)
+    }
+
     companion object {
         private const val SPACE = "[\\p{javaWhitespace}\\p{Z}\\u0085]"
         private val WHITESPACE = Regex("$SPACE+")

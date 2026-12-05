@@ -48,13 +48,22 @@ internal fun compareTypedAnswer(
         }
     }
 
-    // Retain native character-level diagnostics only when they cannot contradict the
-    // custom result. When transformations changed either side, use unambiguous wrong
-    // highlighting on the original strings instead of misleading raw character errors.
+    // Prefer the exact upstream diff if no normalization changed either side.
     if (result.expected == expectedText && result.provided == provided) {
         val native = nativeCompare(expected, provided, combining)
         if ("class=typeBad" in native || "class=typeMissed" in native) return native
     }
+    val projectedProvided = normalizer.project(provided, result.provided, combining)
+    val projectedExpected = normalizer.project(expectedText, result.expected, combining)
+    if (projectedProvided != null && projectedExpected != null) {
+        val mismatch = projectedMismatch(projectedProvided, projectedExpected, ::escape)
+        if (mismatch != null) return "$prefix${mismatch.provided}$ARROW${mismatch.expected}$suffix"
+    }
+
+    // Rare context-sensitive transformations or very large inputs may not admit a safe
+    // projection. Preserve native diagnostics where they still show a mismatch.
+    val native = nativeCompare(expected, provided, combining)
+    if ("class=typeBad" in native || "class=typeMissed" in native) return native
     return incorrectHtml(provided, expectedText)
 }
 
