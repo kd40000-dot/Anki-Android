@@ -16,6 +16,7 @@ internal class AlternativeAnswerEditorDraft private constructor(
 ) {
     val noteId get() = source.id
     val noteTypeId get() = source.noteTypeId
+    val fieldSignature = source.notetype.fields.map { "${it.name}:${it.jsonObject.opt("id")}" }
 
     /**
      * Validate the edited rows and return the new opaque field value. Empty rows are not
@@ -28,7 +29,9 @@ internal class AlternativeAnswerEditorDraft private constructor(
         rows: List<String>,
     ): String {
         require(current.id == noteId && current.noteTypeId == noteTypeId) { "Note changed while editing alternatives" }
-        require(current.notetype.fieldsNames == source.notetype.fieldsNames) { "Note fields changed while editing alternatives" }
+        require(current.notetype.fields.map { "${it.name}:${it.jsonObject.opt("id")}" } == fieldSignature) {
+            "Note fields changed while editing alternatives"
+        }
         require(currentPayload == originalPayload) { "Alternative answers changed while editing" }
 
         // Re-read against the current field identity before writing. A stale/renamed

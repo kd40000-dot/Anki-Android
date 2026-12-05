@@ -17,8 +17,7 @@ internal data class ProjectedAnswer(
     val points: List<ProjectedPoint>,
 )
 
-private fun ProjectedPoint.isSpace(): Boolean =
-    Character.isWhitespace(value) || Character.isSpaceChar(value) || value == 0x85
+private fun ProjectedPoint.isSpace(): Boolean = Character.isWhitespace(value) || Character.isSpaceChar(value) || value == 0x85
 
 private fun List<ProjectedPoint>.plainText(): String =
     buildString {

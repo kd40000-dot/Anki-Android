@@ -24,6 +24,11 @@
         android:enabled="false"
         android:title="@string/note_editor_copy_note"/>
     <item
+        android:id="@+id/action_noesis_accepted_answers"
+        android:title="@string/noesis_answers_menu"
+        android:visible="false"
+        ankidroid:showAsAction="never"/>
+    <item
         android:id="@+id/action_font_size"
         android:title="@string/menu_font_size"
         ankidroid:showAsAction="never"/>

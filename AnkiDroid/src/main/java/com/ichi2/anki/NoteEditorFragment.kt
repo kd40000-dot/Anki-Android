@@ -134,6 +134,9 @@ import com.ichi2.anki.multimedia.MultimediaResultContract
 import com.ichi2.anki.multimedia.MultimediaUtils.createImageFile
 import com.ichi2.anki.multimedia.MultimediaViewModel
 import com.ichi2.anki.multimediacard.impl.MultimediaEditableNote
+import com.ichi2.anki.noesis.AlternativeAnswerEditorDialog
+import com.ichi2.anki.noesis.AlternativeAnswerEditorDraft
+import com.ichi2.anki.noesis.AlternativeAnswerStorage
 import com.ichi2.anki.noteeditor.CustomToolbarButton
 import com.ichi2.anki.noteeditor.FieldState
 import com.ichi2.anki.noteeditor.FieldState.FieldChangeType
@@ -192,6 +195,7 @@ import timber.log.Timber
 import java.io.File
 import java.util.LinkedList
 import java.util.Locale
+import java.util.UUID
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -226,6 +230,7 @@ class NoteEditorFragment :
 
     /** Whether any change are saved. E.g. multimedia, new card added, field changed and saved. */
     private var changed = false
+    private var alternativeAnswerSession = UUID.randomUUID().toString()
     private var isTagsEdited = false
     private var isFieldEdited = false
     private var addNoteJob = RunOnlyOnce(scope = lifecycleScope)
@@ -531,6 +536,7 @@ class NoteEditorFragment :
         tagsDialogFactory = TagsDialogFactory(this).attachToFragmentManager<TagsDialogFactory>(parentFragmentManager)
         super.onCreate(savedInstanceState)
         fieldState.setInstanceState(savedInstanceState)
+        alternativeAnswerSession = savedInstanceState?.getString("noesisAnswerSession") ?: alternativeAnswerSession
         val intent = requireActivity().intent
         if (savedInstanceState != null) {
             caller = fromValue(savedInstanceState.getInt(CALLER_KEY))
@@ -592,6 +598,11 @@ class NoteEditorFragment :
             closeCardEditorWithCheck()
         }
 
+        childFragmentManager.setFragmentResultListener(
+            AlternativeAnswerEditorDialog.REQUEST_KEY,
+            viewLifecycleOwner,
+        ) { _, result -> applyAlternativeAnswerResult(result) }
+
         // Register this fragment as a menu provider with the activity
         (requireActivity() as MenuHost).addMenuProvider(
             this,
@@ -607,6 +618,7 @@ class NoteEditorFragment :
 
     private fun addInstanceStateToBundle(savedInstanceState: Bundle) {
         Timber.i("Saving instance")
+        savedInstanceState.putString("noesisAnswerSession", alternativeAnswerSession)
         savedInstanceState.putInt(CALLER_KEY, caller.value)
         savedInstanceState.putBoolean("addNote", addNote)
         savedInstanceState.putLong("did", deckId)
@@ -1373,6 +1385,10 @@ class NoteEditorFragment :
      * Used in edit mode when the user taps the note type spinner.
      */
     private fun launchChangeNoteTypeDialog() {
+        if (managedAnswerPayload().isNotEmpty()) {
+            showSnackbar(R.string.noesis_answers_type_guard)
+            return
+        }
         val noteId = editorNote?.id ?: return
         Timber.i("Launching ChangeNoteTypeDialog for note %d", noteId)
         val dialog = ChangeNoteTypeDialog.newInstance(listOf(noteId))
@@ -1396,6 +1412,8 @@ class NoteEditorFragment :
      * Configures the main toolbar with the appropriate menu items and their visibility based on the current state.
      */
     override fun onPrepareMenu(menu: Menu) {
+        menu.findItem(R.id.action_noesis_accepted_answers).isVisible =
+            editorNote?.notetype?.let(AlternativeAnswerStorage::supportsNotetype) == true
         menu.findItem(R.id.action_preview).isVisible = allowPreviewAction()
         if (addNote) {
             menu.findItem(R.id.action_copy_note).isVisible = false
@@ -1458,6 +1476,10 @@ class NoteEditorFragment :
     override fun onMenuItemSelected(item: MenuItem): Boolean {
         Timber.d("NoteEditor::onMenuItemSelected")
         when (item.itemId) {
+            R.id.action_noesis_accepted_answers -> {
+                openAlternativeAnswers()
+                return true
+            }
             R.id.action_preview -> {
                 Timber.i("NoteEditor:: Preview button pressed")
                 if (allowPreviewAction()) {
@@ -1517,6 +1539,107 @@ class NoteEditorFragment :
         return false
     }
 
+    private fun managedAnswerFieldIndex(): Int? =
+        editorNote?.notetype?.let(AlternativeAnswerStorage::managedFieldIndex)
+
+    private fun managedAnswerPayload(): String =
+        managedAnswerFieldIndex()?.let { index -> editFields?.getOrNull(index)?.text?.toString() }.orEmpty()
+
+    private fun openAlternativeAnswers() {
+        val note = editorNote ?: return
+        if (!AlternativeAnswerStorage.supportsNotetype(note.notetype)) return
+        if (!AlternativeAnswerStorage.isProvisioned(note.notetype)) {
+            if (hasUnsavedChanges()) {
+                showSnackbar(R.string.noesis_answers_save_first)
+                return
+            }
+            if (note.notetype.fieldsNames.any { it.equals(AlternativeAnswerStorage.FIELD_NAME, ignoreCase = true) }) {
+                showSnackbar(R.string.noesis_answers_reserved_collision)
+                return
+            }
+            val noteTypeId = note.noteTypeId
+            val session = alternativeAnswerSession
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.noesis_answers_provision_title)
+                .setMessage(R.string.noesis_answers_provision_message)
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .setPositiveButton(R.string.noesis_answers_apply) { _, _ ->
+                    launchCatchingTask { provisionAlternativeAnswers(noteTypeId, session) }
+                }.show()
+            return
+        }
+        val fields = note.notetype.fieldsNames.filterNot { it == AlternativeAnswerStorage.FIELD_NAME }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.noesis_answers_select_field)
+            .setItems(fields.toTypedArray()) { _, position ->
+                try {
+                    val draft = AlternativeAnswerEditorDraft.open(note, fields[position], managedAnswerPayload())
+                    AlternativeAnswerEditorDialog
+                        .newInstance(draft, alternativeAnswerSession)
+                        .show(childFragmentManager, "noesisAcceptedAnswers")
+                } catch (_: Exception) {
+                    showSnackbar(R.string.noesis_answers_edit_error)
+                }
+            }.show()
+    }
+
+    private suspend fun provisionAlternativeAnswers(
+        noteTypeId: NoteTypeId,
+        session: String,
+    ) {
+        if (session != alternativeAnswerSession || editorNote?.noteTypeId != noteTypeId || hasUnsavedChanges()) {
+            showSnackbar(R.string.noesis_answers_save_first)
+            return
+        }
+        // Consent above explicitly covers the note-type change and possible full sync.
+        requireActivity().withProgress {
+            undoableOp {
+                val model = requireNotNull(notetypes.get(noteTypeId))
+                val prepared = AlternativeAnswerStorage.prepareNotetype(this, model)
+                modSchema(check = false)
+                notetypes.updateDict(prepared)
+            }
+        }
+        reloadRequired = true
+        val cardId = currentEditedCard?.id
+        if (!addNote && cardId != null) {
+            currentEditedCard = withCol { getCard(cardId) }
+            val reloaded = withCol { requireNotNull(currentEditedCard).note(this) }
+            setNote(reloaded, FieldChangeType.refresh(shouldReplaceNewlines()))
+        } else {
+            setNote(null, FieldChangeType.changeFieldCount(shouldReplaceNewlines()))
+        }
+        requireActivity().invalidateMenu()
+        openAlternativeAnswers()
+    }
+
+    private fun applyAlternativeAnswerResult(result: Bundle) {
+        val note = editorNote ?: return
+        val index = managedAnswerFieldIndex() ?: return
+        val payload = managedAnswerPayload()
+        try {
+            require(result.getString(AlternativeAnswerEditorDialog.KEY_SESSION) == alternativeAnswerSession)
+            require(result.getLong(AlternativeAnswerEditorDialog.KEY_NOTE_ID) == note.id)
+            require(result.getLong(AlternativeAnswerEditorDialog.KEY_NOTETYPE_ID) == note.noteTypeId)
+            require(result.getString(AlternativeAnswerEditorDialog.KEY_PAYLOAD) == payload)
+            val field = requireNotNull(result.getString(AlternativeAnswerEditorDialog.KEY_FIELD))
+            val draft = AlternativeAnswerEditorDraft.open(note, field, payload)
+            require(result.getStringArrayList(AlternativeAnswerEditorDialog.KEY_FIELDS) == draft.fieldSignature)
+            val replacement =
+                draft.apply(
+                    current = note,
+                    currentPayload = payload,
+                    enabled = result.getBoolean(AlternativeAnswerEditorDialog.KEY_ENABLED),
+                    rows = requireNotNull(result.getStringArrayList(AlternativeAnswerEditorDialog.KEY_ROWS)),
+                )
+            // Stage the opaque field in the ordinary editor. Save, discard, undo and
+            // Android field-state restoration remain owned by the native editor.
+            setFieldValueFromUi(index, replacement)
+        } catch (_: Exception) {
+            showSnackbar(R.string.noesis_answers_edit_error)
+        }
+    }
+
     private fun toggleCapitalize(value: Boolean) {
         this.sharedPrefs().edit {
             putBoolean(PREF_NOTE_EDITOR_CAPITALIZE, value)
@@ -1554,6 +1677,10 @@ class NoteEditorFragment :
     }
 
     fun copyNote() {
+        if (managedAnswerPayload().isNotEmpty()) {
+            showSnackbar(R.string.noesis_answers_copy_guard)
+            return
+        }
         requestAddLauncher.navigate(NoteEditorDestination.CopyNote(deckId, fieldsText, selectedTags.orEmpty()))
     }
 
@@ -1794,6 +1921,10 @@ class NoteEditorFragment :
         imageOcclusionButtonsContainer?.isVisible = currentNotetypeIsImageOcclusion()
 
         val indicesToHide = mutableListOf<Int>()
+        managedAnswerFieldIndex()?.let {
+            indicesToHide.add(it)
+            toggleStickyText.remove(it)
+        }
         if (currentNotetypeIsImageOcclusion()) {
             val occlusionTag = "0"
             val imageTag = "1"
@@ -1864,7 +1995,7 @@ class NoteEditorFragment :
                 showMultimediaBottomSheet()
                 multimediaController.handleActions(i)
             }
-            if (addNote) {
+            if (addNote && i != managedAnswerFieldIndex()) {
                 // toggle sticky button
                 toggleStickyButton.setBackgroundResource(R.drawable.ic_baseline_push_pin_24)
                 setToggleStickyButtonListener(toggleStickyButton, i)
@@ -1979,7 +2110,7 @@ class NoteEditorFragment :
     fun saveToggleStickyMap() {
         for ((key) in toggleStickyText.toMap()) {
             // handle fields for different note type with different size
-            if (key < editFields!!.size) {
+            if (key < editFields!!.size && key != managedAnswerFieldIndex()) {
                 toggleStickyText[key] = editFields!![key].fieldText
             } else {
                 toggleStickyText.remove(key)
@@ -1991,7 +2122,7 @@ class NoteEditorFragment :
         loadingStickyFields = true
         for ((key, value) in toggleStickyText) {
             // handle fields for different note type with different size
-            if (key < editFields!!.size) {
+            if (key < editFields!!.size && key != managedAnswerFieldIndex()) {
                 editFields!![key].setText(value)
             }
         }
@@ -2148,6 +2279,7 @@ class NoteEditorFragment :
         note: Note?,
         changeType: FieldChangeType,
     ) {
+        if (changeType.type != Type.INIT) alternativeAnswerSession = UUID.randomUUID().toString()
         editorNote =
             if (note == null || addNote) {
                 getColUnsafe.run {
@@ -2557,6 +2689,14 @@ class NoteEditorFragment :
             return
         }
 
+        val nextManagedIndex = AlternativeAnswerStorage.managedFieldIndex(noteType)
+        if (managedAnswerPayload().isNotEmpty() ||
+            (nextManagedIndex != null && !editFields?.getOrNull(nextManagedIndex)?.text.isNullOrEmpty())
+        ) {
+            setNoteTypePosition()
+            showSnackbar(R.string.noesis_answers_type_guard)
+            return
+        }
         getColUnsafe.notetypes.setCurrent(noteType)
         val currentDeck = getColUnsafe.decks.current()
         currentDeck.put("mid", newId)

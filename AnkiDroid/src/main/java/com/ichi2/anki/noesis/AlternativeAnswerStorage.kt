@@ -38,9 +38,14 @@ internal object AlternativeAnswerStorage {
         val answers: AlternativeAnswerSet,
     )
 
+    fun supportsNotetype(notetype: NotetypeJson): Boolean = notetype.isStd && !notetype.isImageOcclusion
+
+    fun managedFieldIndex(notetype: NotetypeJson): Int? =
+        if (isProvisioned(notetype)) notetype.fieldsNames.indexOf(FIELD_NAME).takeIf { it >= 0 } else null
+
     /** Only a recognized, explicitly provisioned field can be used. */
     fun isProvisioned(notetype: NotetypeJson): Boolean =
-        notetype.isStd &&
+        supportsNotetype(notetype) &&
             notetype.fields.any { it.name == FIELD_NAME && it.jsonObject.optString("description") == DESCRIPTION }
 
     /**
@@ -52,7 +57,7 @@ internal object AlternativeAnswerStorage {
         col: Collection,
         notetype: NotetypeJson,
     ): NotetypeJson {
-        require(notetype.isStd) { "Alternative answers for cloze notes are not supported yet" }
+        require(supportsNotetype(notetype)) { "Alternative answers require a standard text note type" }
         require(notetype.fields.none { it.name.equals(FIELD_NAME, ignoreCase = true) }) { "Reserved field name already exists" }
         val copy = notetype.deepClone()
         val field = col.notetypes.newField(FIELD_NAME)

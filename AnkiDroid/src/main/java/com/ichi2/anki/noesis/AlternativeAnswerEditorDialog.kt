@@ -144,12 +144,19 @@ internal class AlternativeAnswerEditorDialog : DialogFragment() {
         const val KEY_PAYLOAD = "payload"
         const val KEY_ENABLED = "enabled"
         const val KEY_ROWS = "rows"
+        const val KEY_SESSION = "session"
+        const val KEY_FIELDS = "fields"
 
-        fun newInstance(draft: AlternativeAnswerEditorDraft): AlternativeAnswerEditorDialog =
+        fun newInstance(
+            draft: AlternativeAnswerEditorDraft,
+            session: String,
+        ): AlternativeAnswerEditorDialog =
             AlternativeAnswerEditorDialog().apply {
                 arguments =
                     Bundle().apply {
                         putString(KEY_FIELD, draft.fieldName)
+                        putString(KEY_SESSION, session)
+                        putStringArrayList(KEY_FIELDS, ArrayList(draft.fieldSignature))
                         putLong(KEY_NOTE_ID, draft.noteId)
                         putLong(KEY_NOTETYPE_ID, draft.noteTypeId)
                         putString(KEY_PAYLOAD, draft.originalPayload)

@@ -10,4 +10,13 @@
     <string name="noesis_answers_apply">Apply</string>
     <string name="noesis_answers_blank_error">Fill in or remove every blank alternative.</string>
     <string name="noesis_answers_empty_error">Add at least one alternative or turn off alternative answers.</string>
+    <string name="noesis_answers_menu">Accepted answers</string>
+    <string name="noesis_answers_select_field">Choose the typed answer field</string>
+    <string name="noesis_answers_provision_title">Enable alternative answer storage?</string>
+    <string name="noesis_answers_provision_message">This adds an internal field to this note type, affecting all notes of this type. Existing answers and card templates are unchanged. Anki may require a full synchronization afterward. Continue?</string>
+    <string name="noesis_answers_save_first">Save or discard current changes before enabling alternative answers.</string>
+    <string name="noesis_answers_reserved_collision">The reserved Noesis answer field already exists but is not managed by Noesis.</string>
+    <string name="noesis_answers_edit_error">Alternative answers could not be edited safely. Stored data was not changed.</string>
+    <string name="noesis_answers_type_guard">Changing note types with alternative-answer data is not supported yet. Remove alternatives explicitly or keep this note type.</string>
+    <string name="noesis_answers_copy_guard">Copying notes with alternative answers is not supported yet.</string>
 </resources>
