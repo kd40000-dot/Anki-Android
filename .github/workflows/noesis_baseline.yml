@@ -207,14 +207,164 @@ jobs:
           for apk in unsigned-release/*.apk.unsigned; do mv "$apk" "${apk%.unsigned}"; done
           python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" release unsigned-release/*.apk
 
-  deliver-development:
-    name: Deliver signed development update
+
+  delivery-gate:
+    name: Check development release history
     needs: [debug, verify-release]
     if: success() && github.ref == 'refs/heads/rebuild/main'
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.version.outputs.build }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NOESIS_CHANNEL: development
+      AUTOMATIC: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test release history rules
+        run: python3 tools/noesis_release.py --self-test
+      - name: Check whether this version needs a signed build
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$AUTOMATIC" == true ]]; then
+            build="$(python3 tools/noesis_release.py should-build "$NOESIS_CHANNEL")"
+          else
+            build=true
+          fi
+          [[ "$build" == true || "$build" == false ]]
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "Signed build required: $build"
+
+  signed-development:
+    name: Sign development APK
+    needs: delivery-gate
+    if: needs.delivery-gate.outputs.build == 'true' && github.ref == 'refs/heads/rebuild/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: noesis-development
+    env:
+      NOESIS_CHANNEL: development
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Test verification scripts
+        run: |
+          python3 tools/noesis_release.py --self-test
+          python3 tools/verify_noesis_certificate.py --self-test
+          python3 -m unittest discover -s tools -p test_verify_noesis_apk.py -v
+
+      - name: Set up upstream JDK
+        uses: actions/setup-java@v5
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          distribution: jetbrains
+          java-version: '21'
+
+      - name: Configure preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+          echo "$(dirname "$sdkmanager")" >> "$GITHUB_PATH"
+          "$sdkmanager" --sdk_root="$sdk_root" --version
+          if [[ ! -f "$sdk_root/platforms/android-36/android.jar" ]]; then
+            "$sdkmanager" --sdk_root="$sdk_root" 'platforms;android-36'
+          fi
+          test -f "$sdk_root/platforms/android-36/android.jar"
+
+      - name: Build signed universal release APK
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Missing keystore secret}"
+          : "${STORE_PASSWORD:?Missing store password secret}"
+          : "${KEY_ALIAS:?Missing key alias secret}"
+          : "${KEY_PASSWORD:?Missing key password secret}"
+          umask 077
+          keystore="$(mktemp "$RUNNER_TEMP/noesis-keystore.XXXXXX")"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          unset KEYSTORE_BASE64
+          case "$NOESIS_CHANNEL" in
+            production) prefix=NOESIS_PROD_ ;;
+            development) prefix=NOESIS_DEV_ ;;
+            *) exit 1 ;;
+          esac
+          export "${prefix}KEYSTORE_PATH=$keystore"
+          export "${prefix}STORE_PASSWORD=$STORE_PASSWORD"
+          export "${prefix}KEY_ALIAS=$KEY_ALIAS"
+          export "${prefix}KEY_PASSWORD=$KEY_PASSWORD"
+          unset STORE_PASSWORD KEY_ALIAS KEY_PASSWORD
+          ./gradlew :AnkiDroid:assembleFullRelease -PnoesisChannel="$NOESIS_CHANNEL" -Duniversal-apk=true --no-daemon --no-configuration-cache --stacktrace
+
+      - name: Verify universal APK identity and certificate
+        shell: bash
+        env:
+          EXPECTED_CERT_SHA256: ${{ vars.CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          : "${EXPECTED_CERT_SHA256:?Missing pinned certificate fingerprint}"
+          shopt -s nullglob
+          apks=(AnkiDroid/build/outputs/apk/full/release/*universal*.apk)
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" release "$apk"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$apksigner"
+          report="$("$apksigner" verify --verbose --print-certs "$apk")"
+          printf '%s\n' "$report"
+          printf '%s\n' "$report" | python3 tools/verify_noesis_certificate.py "$EXPECTED_CERT_SHA256"
+          mkdir -p signed-candidate
+          cp "$apk" "signed-candidate/noesis-$NOESIS_CHANNEL.apk"
+          (cd signed-candidate && sha256sum ./*.apk > SHA256SUMS.txt)
+          python3 tools/noesis_release.py metadata "$NOESIS_CHANNEL" > signed-candidate/release-metadata.json
+
+      - name: Upload verified signed candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: noesis-development-signed-candidate
+          path: signed-candidate/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-development:
+    name: Publish verified installable release
+    needs: signed-development
+    if: github.ref == 'refs/heads/rebuild/main'
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-    uses: ./.github/workflows/noesis_signed_candidate.yml
-    with:
-      channel: development
-      publish: true
-      automatic: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NOESIS_CHANNEL: development
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: noesis-development-signed-candidate
+          path: signed-candidate
+      - name: Verify artifact checksum and publish monotonic release
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd signed-candidate && sha256sum --check SHA256SUMS.txt)
+          python3 tools/noesis_release.py publish "$NOESIS_CHANNEL" signed-candidate

@@ -16,17 +16,6 @@ on:
         type: boolean
         default: true
 
-  workflow_call:
-    inputs:
-      channel:
-        required: true
-        type: string
-      publish:
-        required: true
-        type: boolean
-      automatic:
-        required: true
-        type: boolean
 
 permissions:
   contents: read
@@ -37,14 +26,14 @@ concurrency:
 
 jobs:
   gate:
-    if: github.ref == 'refs/heads/rebuild/main' && (!inputs.automatic || (inputs.channel == 'development' && inputs.publish))
+    if: github.ref == 'refs/heads/rebuild/main'
     runs-on: ubuntu-latest
     outputs:
       build: ${{ steps.version.outputs.build }}
     env:
       GH_TOKEN: ${{ github.token }}
       NOESIS_CHANNEL: ${{ inputs.channel }}
-      AUTOMATIC: ${{ inputs.automatic }}
+      AUTOMATIC: 'false'
     steps:
       - uses: actions/checkout@v4
         with:
