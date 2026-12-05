@@ -16,6 +16,18 @@ on:
         type: boolean
         default: true
 
+  workflow_call:
+    inputs:
+      channel:
+        required: true
+        type: string
+      publish:
+        required: true
+        type: boolean
+      automatic:
+        required: true
+        type: boolean
+
 permissions:
   contents: read
 
@@ -24,8 +36,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    if: github.ref == 'refs/heads/rebuild/main' && (!inputs.automatic || (inputs.channel == 'development' && inputs.publish))
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.version.outputs.build }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NOESIS_CHANNEL: ${{ inputs.channel }}
+      AUTOMATIC: ${{ inputs.automatic }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test release history rules
+        run: python3 tools/noesis_release.py --self-test
+      - name: Check whether this version needs a signed build
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$AUTOMATIC" == true ]]; then
+            build="$(python3 tools/noesis_release.py should-build "$NOESIS_CHANNEL")"
+          else
+            build=true
+          fi
+          [[ "$build" == true || "$build" == false ]]
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "Signed build required: $build"
+
   signed:
-    if: github.ref == 'refs/heads/rebuild/main'
+    needs: gate
+    if: needs.gate.outputs.build == 'true' && github.ref == 'refs/heads/rebuild/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: noesis-${{ inputs.channel }}

@@ -44,6 +44,31 @@ def check_history(candidate, releases):
         raise ValueError(f"Release versionCode must increase: {previous} -> {candidate['versionCode']}")
 
 
+def release_history(repo):
+    pages = json.loads(subprocess.check_output(
+        ["gh", "api", "--paginate", "--slurp", f"repos/{repo}/releases?per_page=100"], text=True))
+    return [release for page in pages for release in page]
+
+
+def should_build(candidate, releases):
+    if candidate["channel"] != "development":
+        raise ValueError("Automatic signing is development-only")
+    matching = [r for r in releases if r["tag_name"] == candidate["tag"]]
+    if matching:
+        if len(matching) != 1:
+            raise ValueError("Ambiguous release history")
+        release = matching[0]
+        codes = re.findall(r"^Noesis-VersionCode: (\d+)$", release.get("body") or "", re.MULTILINE)
+        required = {"noesis-development.apk", "SHA256SUMS.txt", "release-metadata.json"}
+        uploaded = {a["name"] for a in release.get("assets", []) if a.get("state") == "uploaded"}
+        if (release.get("draft") or codes != [str(candidate["versionCode"])]
+                or not required <= uploaded):
+            raise ValueError("Existing release is incomplete or inconsistent; inspect before retrying")
+        return False
+    check_history(candidate, releases)
+    return True
+
+
 def publish(channel, directory):
     candidate = metadata(channel)
     if json.loads((directory / "release-metadata.json").read_text()) != candidate:
@@ -51,9 +76,7 @@ def publish(channel, directory):
     if not re.fullmatch(r"[a-f0-9]{40}", candidate["commit"]):
         raise ValueError("Missing exact source commit")
     repo = os.environ["GITHUB_REPOSITORY"]
-    pages = json.loads(subprocess.check_output(
-        ["gh", "api", "--paginate", "--slurp", f"repos/{repo}/releases?per_page=100"], text=True))
-    check_history(candidate, [release for page in pages for release in page])
+    check_history(candidate, release_history(repo))
     # gh release create --target is ignored if the tag already exists.
     # Refuse even a tag without a corresponding release, so source cannot be mislabelled.
     tag_status = subprocess.run(
@@ -99,6 +122,24 @@ class HistoryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_history(self.candidate, [{"tag_name": self.candidate["tag"], "body": ""}])
 
+    def test_auto_build_for_new_version(self):
+        self.assertTrue(should_build(self.candidate, []))
+
+    def test_auto_skip_complete_existing_release(self):
+        release = {"tag_name": self.candidate["tag"], "body": "Noesis-VersionCode: 422504002",
+                   "draft": False, "assets": [{"name": name, "state": "uploaded"} for name in
+                       ("noesis-development.apk", "SHA256SUMS.txt", "release-metadata.json")]}
+        self.assertFalse(should_build(self.candidate, [release]))
+
+    def test_auto_reject_incomplete_existing_release(self):
+        with self.assertRaises(ValueError):
+            should_build(self.candidate, [{"tag_name": self.candidate["tag"],
+                                          "body": "Noesis-VersionCode: 422504002", "assets": []}])
+
+    def test_auto_reject_production(self):
+        with self.assertRaises(ValueError):
+            should_build(dict(self.candidate, channel="production"), [])
+
     def test_reject_unknown_prior_code(self):
         with self.assertRaises(ValueError):
             check_history(self.candidate, [{"tag_name": "noesis-development-v0.1.0-alpha.1", "body": ""}])
@@ -109,7 +150,9 @@ if __name__ == "__main__":
         unittest.main(argv=[sys.argv[0]], verbosity=2)
     elif len(sys.argv) == 3 and sys.argv[1] == "metadata":
         print(json.dumps(metadata(sys.argv[2]), indent=2))
+    elif len(sys.argv) == 3 and sys.argv[1] == "should-build":
+        print(str(should_build(metadata(sys.argv[2]), release_history(os.environ["GITHUB_REPOSITORY"]))).lower())
     elif len(sys.argv) == 4 and sys.argv[1] == "publish":
         publish(sys.argv[2], Path(sys.argv[3]))
     else:
-        sys.exit("Usage: noesis_release.py --self-test | metadata CHANNEL | publish CHANNEL DIRECTORY")
+        sys.exit("Usage: noesis_release.py --self-test | metadata CHANNEL | should-build CHANNEL | publish CHANNEL DIRECTORY")

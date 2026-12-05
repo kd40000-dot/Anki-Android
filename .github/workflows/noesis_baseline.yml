@@ -206,3 +206,15 @@ jobs:
           export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           for apk in unsigned-release/*.apk.unsigned; do mv "$apk" "${apk%.unsigned}"; done
           python3 tools/verify_noesis_apk.py "$NOESIS_CHANNEL" release unsigned-release/*.apk
+
+  deliver-development:
+    name: Deliver signed development update
+    needs: [debug, verify-release]
+    if: success() && github.ref == 'refs/heads/rebuild/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/noesis_signed_candidate.yml
+    with:
+      channel: development
+      publish: true
+      automatic: true
