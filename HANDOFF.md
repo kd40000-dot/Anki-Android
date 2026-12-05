@@ -303,6 +303,10 @@ Legacy references include `chatgpt/typed-retry-andors-provider`, `checkpoint/typ
 - Added grapheme-source projection of normalized code points, including ignored punctuation, whitespace and sorted tokens. Whole-string normalization remains authoritative; projection used only when reconstructed normalized text matches it exactly. Bounded LCS alignment colors original text with native typeGood/typeBad/typeMissed classes, preserving original case and punctuation. For context-sensitive mappings that cannot be projected or unusually large inputs, use native mismatch diagnostics when available, otherwise fail closed with original whole-answer mismatch. No scheduler changes. Does not replicate native inserted placeholder dashes for projected missing characters; expected missing text remains gray.
 - Regression tests cover Vietnamese accent mismatch, ignored punctuation plus missing suffix and sorted token mismatch. Version bumped alpha.4 / 422504004 to trigger automated signed distribution after full CI. Existing development key unchanged. CI/device validation pending.
 
+## Alpha.4 compilation correction
+
+- CI run 47490754144 failed all four application compilation jobs at NormalizedAnswerDiff.kt:23:99, unresolved reference value. Inside buildString the unqualified forEach selected the StringBuilder CharSequence receiver instead of the projected code-point list. Explicitly iterate this@plainText to fix receiver shadowing. No changes to comparison semantics, version or signing. Signing/publication correctly skipped. Alpha.3 remains latest published release. Replacement CI pending.
+
 ## Next milestone
 
 Validate both-channel Noesis CI, including updated sync intent tests and release manifest checks. Provision separate permanent signing identities securely, enable manual signed-candidate dispatch, verify development APK install/upgrade and collection isolation. Complete guarded publishing and versionCode checks before public release; then implement approved functional features. No custom answer/API features have been implemented yet.

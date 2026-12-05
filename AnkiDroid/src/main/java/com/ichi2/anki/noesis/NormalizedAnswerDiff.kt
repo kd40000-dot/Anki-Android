@@ -20,7 +20,12 @@ internal data class ProjectedAnswer(
 private fun ProjectedPoint.isSpace(): Boolean =
     Character.isWhitespace(value) || Character.isSpaceChar(value) || value == 0x85
 
-private fun List<ProjectedPoint>.plainText(): String = buildString { forEach { appendCodePoint(it.value) } }
+private fun List<ProjectedPoint>.plainText(): String =
+    buildString {
+        for (point in this@plainText) {
+            appendCodePoint(point.value)
+        }
+    }
 
 /**
  * Track local transformations, whitespace and token sorting. The authoritative whole-string
